@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2874F0">
+  <title>My Cart — Flipkart Clone</title>
+  <link rel="stylesheet" href="flipkart.css">
+  <link rel="stylesheet" href="ai_features.css">
+  <style>
+    /* ── Cart Page Specific Styles ── */
+    .cart-page { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; display: flex; gap: 1.25rem; align-items: flex-start; }
+    .cart-left  { flex: 1; min-width: 0; }
+    .cart-right { width: 300px; flex-shrink: 0; }
+
+    /* Cart header */
+    .cart-header { background: #fff; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: .75rem; box-shadow: 0 1px 4px rgba(0,0,0,.1); display: flex; justify-content: space-between; align-items: center; }
+    .cart-header h1 { font-size: 1.1rem; color: #212121; margin: 0; }
+    .cart-header span { color: #878787; font-size: .85rem; }
+
+    /* Individual cart item card */
+    .cart-item { background: #fff; border-radius: 8px; padding: 1.25rem; margin-bottom: .75rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; gap: 1.25rem; align-items: flex-start; }
+    .cart-item-img { width: 110px; height: 110px; object-fit: contain; border: 1px solid #e0e0e0; border-radius: 6px; flex-shrink: 0; background: #fafafa; }
+    .cart-item-img:hover { transform: scale(1.05); transition: transform .2s; }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name  { font-size: .95rem; font-weight: 600; color: #212121; margin: 0 0 .3rem; }
+    .cart-item-brand { font-size: .8rem; color: #878787; margin: 0 0 .4rem; }
+    .cart-item-price { font-size: 1.1rem; font-weight: 700; color: #212121; margin: 0 0 .75rem; }
+
+    /* Quantity controls */
+    .qty-row { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+    .qty-btn  { width: 28px; height: 28px; border: 1.5px solid #2874F0; background: #fff; color: #2874F0; border-radius: 50%; font-size: 1.1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; transition: all .2s; }
+    .qty-btn:hover { background: #2874F0; color: #fff; }
+    .qty-num  { font-size: .95rem; font-weight: 600; min-width: 24px; text-align: center; color: #212121; }
+    .item-subtotal { font-size: .85rem; color: #878787; }
+    .item-subtotal strong { color: #212121; }
+
+    /* Item action buttons */
+    .cart-item-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .btn-remove { background: transparent; border: 1.5px solid #ff6161; color: #ff6161; border-radius: 6px; padding: 6px 14px; font-size: .78rem; font-weight: 600; cursor: pointer; transition: all .2s; }
+    .btn-remove:hover { background: #ff6161; color: #fff; }
+    .btn-save-later { background: transparent; border: 1.5px solid #2874F0; color: #2874F0; border-radius: 6px; padding: 6px 14px; font-size: .78rem; font-weight: 600; cursor: pointer; transition: all .2s; }
+    .btn-save-later:hover { background: #2874F0; color: #fff; }
+
+    /* Delivery tag */
+    .delivery-tag { display: inline-block; background: #e8f5e9; color: #388E3C; font-size: .72rem; font-weight: 600; padding: 3px 8px; border-radius: 4px; margin-bottom: .5rem; }
+
+    /* Empty cart */
+    .empty-cart { background: #fff; border-radius: 8px; padding: 3rem 1.5rem; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .empty-cart-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .empty-cart h2  { color: #212121; font-size: 1.2rem; margin: 0 0 .5rem; }
+    .empty-cart p   { color: #878787; font-size: .9rem; margin: 0 0 1.5rem; }
+    .btn-shop-now   { display: inline-block; background: #2874F0; color: #fff; padding: 12px 32px; border-radius: 4px; text-decoration: none; font-weight: 700; font-size: .9rem; transition: background .2s; }
+    .btn-shop-now:hover { background: #1a5fd1; }
+
+    /* Price summary card */
+    .price-summary  { background: #fff; border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); position: sticky; top: 80px; }
+    .price-summary h3 { font-size: .85rem; font-weight: 600; color: #878787; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid #e0e0e0; padding-bottom: .75rem; margin: 0 0 1rem; }
+    .price-row { display: flex; justify-content: space-between; font-size: .9rem; color: #212121; margin-bottom: .65rem; }
+    .price-row.discount { color: #388E3C; }
+    .price-row.total    { font-size: 1rem; font-weight: 700; border-top: 1px solid #e0e0e0; padding-top: .75rem; margin-top: .5rem; }
+    .savings-msg { background: #e8f5e9; color: #388E3C; font-size: .8rem; font-weight: 600; text-align: center; padding: .5rem; border-radius: 4px; margin: .75rem 0; }
+    .btn-place-order { display: block; width: 100%; background: #FB641B; color: #fff; border: none; border-radius: 4px; padding: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; text-align: center; transition: background .2s; margin-top: 1rem; }
+    .btn-place-order:hover { background: #e55a17; }
+
+    /* Coupon box */
+    .coupon-box { background: #fff; border-radius: 8px; padding: 1rem 1.25rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-top: .75rem; }
+    .coupon-box h4 { font-size: .85rem; font-weight: 700; margin: 0 0 .6rem; color: #212121; }
+    .coupon-row { display: flex; gap: .5rem; }
+    .coupon-input { flex: 1; border: 1.5px solid #e0e0e0; border-radius: 4px; padding: 8px 10px; font-size: .85rem; outline: none; color: #212121; }
+    .coupon-input:focus { border-color: #2874F0; }
+    .btn-apply { background: #2874F0; color: #fff; border: none; border-radius: 4px; padding: 8px 16px; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-apply:hover { background: #1a5fd1; }
+
+    /* Saved for later */
+    .saved-section { background: #fff; border-radius: 8px; padding: 1.25rem; margin-top: .75rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .saved-section h3 { font-size: 1rem; font-weight: 700; color: #212121; margin: 0 0 1rem; border-bottom: 1px solid #e0e0e0; padding-bottom: .75rem; }
+    .saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; }
+    .saved-card { border: 1px solid #e0e0e0; border-radius: 8px; padding: .75rem; text-align: center; }
+    .saved-card img { width: 80px; height: 80px; object-fit: contain; }
+    .saved-card p   { font-size: .75rem; font-weight: 600; color: #212121; margin: .4rem 0 .2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .saved-card span{ font-size: .75rem; color: #212121; font-weight: 700; display: block; margin-bottom: .4rem; }
+    .btn-move-cart  { width: 100%; background: #2874F0; color: #fff; border: none; border-radius: 4px; padding: 5px; font-size: .72rem; font-weight: 600; cursor: pointer; }
+
+    /* Dark mode overrides */
+    body.dark-mode .cart-header, body.dark-mode .cart-item,
+    body.dark-mode .price-summary, body.dark-mode .coupon-box,
+    body.dark-mode .saved-section, body.dark-mode .empty-cart,
+    body.dark-mode .saved-card {
+      background: #1e1e1e !important; color: #e0e0e0 !important; border-color: #333 !important;
+    }
+    body.dark-mode .cart-item-name, body.dark-mode .cart-item-price,
+    body.dark-mode .qty-num, body.dark-mode .price-row,
+    body.dark-mode h1, body.dark-mode h3, body.dark-mode h4, body.dark-mode p { color: #e0e0e0 !important; }
+    body.dark-mode .coupon-input { background: #2a2a2a; color: #e0e0e0; border-color: #444; }
+
+    @media (max-width: 768px) {
+      .cart-page { flex-direction: column; }
+      .cart-right { width: 100%; }
+      .price-summary { position: static; }
+      .cart-item { flex-wrap: wrap; }
+      .cart-item-img { width: 80px; height: 80px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR (shared) ── -->
+<header>
+  <div class="head">
+    <div class="logo">
+      <a href="index.html"><img src="logo.png" title="Flipkart" alt="Flipkart Logo"></a>
+    </div>
+    <div class="search">
+      <button class="search-button" type="button">
+        <img src="image.png" title="Search" alt="Search">
+      </button>
+      <input type="text" placeholder="Search for Products, Brands and More" id="cartSearchInput">
+    </div>
+    <div class="right">
+      <div class="cart" title="Cart">
+        <a href="cart.html" style="position:relative;">
+          <img src="https://static-assets-web.flixcart.com/batman-returns/batman-returns/p/images/header_cart-eed150.svg" alt="Cart">
+          <span>Cart</span>
+          <span id="cartCount" class="cart-badge">0</span>
+        </a>
+      </div>
+      <div class="seller">
+        <a href="wishlist.html">
+          <img src="https://static-assets-web.flixcart.com/batman-returns/batman-returns/p/images/header_cart-eed150.svg" alt="Wishlist">
+          <span>Wishlist</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── BREADCRUMB ── -->
+<div style="background:#f1f2f4; padding:.5rem 1rem; font-size:.82rem; color:#878787;">
+  <a href="index.html" style="color:#2874F0; text-decoration:none;">Home</a>
+  &nbsp;›&nbsp; My Cart
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="cart-page">
+
+  <!-- LEFT: Cart items -->
+  <div class="cart-left">
+    <div class="cart-header">
+      <h1>🛒 My Cart</h1>
+      <span id="cartItemCount">0 items</span>
+    </div>
+
+    <div id="cartItemsContainer">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Saved for Later (from wishlist) -->
+    <div class="saved-section" id="savedSection" style="display:none;">
+      <h3>❤️ Saved for Later (Wishlist)</h3>
+      <div class="saved-grid" id="savedGrid"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Price summary -->
+  <div class="cart-right">
+    <div class="price-summary">
+      <h3>Price Details</h3>
+      <div class="price-row">
+        <span id="priceItemLabel">Price (0 items)</span>
+        <span id="priceTotal">₹0</span>
+      </div>
+      <div class="price-row discount">
+        <span>Discount</span>
+        <span id="priceDiscount">− ₹0</span>
+      </div>
+      <div class="price-row">
+        <span>Delivery Charges</span>
+        <span id="priceDelivery" style="color:#388E3C;">FREE</span>
+      </div>
+      <div class="price-row">
+        <span>Platform Fee</span>
+        <span>₹3</span>
+      </div>
+      <div class="price-row total">
+        <span>Total Amount</span>
+        <span id="priceFinal">₹3</span>
+      </div>
+      <div class="savings-msg" id="savingsMsg" style="display:none;">
+        🎉 You will save <strong id="savingsAmt"></strong> on this order!
+      </div>
+      <button class="btn-place-order" onclick="placeOrder()">
+        PLACE ORDER
+      </button>
+    </div>
+
+    <!-- Coupon -->
+    <div class="coupon-box">
+      <h4>🏷️ Apply Coupon</h4>
+      <div class="coupon-row">
+        <input type="text" class="coupon-input" id="couponInput" placeholder="Enter coupon code">
+        <button class="btn-apply" onclick="applyCoupon()">Apply</button>
+      </div>
+      <p style="font-size:.72rem; color:#878787; margin:.4rem 0 0;">
+        Try: <code>SAVE10</code>, <code>FLAT200</code>, <code>FIRST50</code>
+      </p>
+    </div>
+
+    <!-- Safe shopping -->
+    <div style="background:#fff; border-radius:8px; padding:1rem; margin-top:.75rem; box-shadow:0 1px 4px rgba(0,0,0,.08); text-align:center; font-size:.8rem; color:#878787;">
+      🔒 <strong>Safe and Secure Payments</strong><br>
+      Easy returns. 100% Authentic products.
+    </div>
+  </div>
+
+</div>
+
+<!-- Dark mode toggle -->
+<button id="darkModeToggle" class="dark-toggle-btn"
+  style="position:fixed; top:70px; right:16px; z-index:999;">🌙 Dark</button>
+
+<!-- Toast container -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+/* ============================================================
+   CART PAGE SCRIPT
+   Reads from localStorage, renders cart, handles qty / remove
+   ============================================================ */
+
+let cart     = JSON.parse(localStorage.getItem('fk_cart'))     || [];
+let wishlist = JSON.parse(localStorage.getItem('fk_wishlist')) || [];
+let darkMode = JSON.parse(localStorage.getItem('fk_darkmode')) || false;
+
+/* Coupon state */
+const COUPONS = { SAVE10: 0.10, FLAT200: 200, FIRST50: 0.50 };
+let appliedCoupon = null;
+let couponDiscount = 0;
+
+/* ── Init ── */
+document.addEventListener('DOMContentLoaded', () => {
+  applyDarkMode();
+  renderCart();
+  renderSavedForLater();
+  updateCartBadge();
+  wireDarkToggle();
+});
+
+function applyDarkMode() {
+  document.body.classList.toggle('dark-mode', darkMode);
+  const btn = document.getElementById('darkModeToggle');
+  if (btn) btn.textContent = darkMode ? '☀️ Light' : '🌙 Dark';
+}
+
+function wireDarkToggle() {
+  const btn = document.getElementById('darkModeToggle');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    darkMode = !darkMode;
+    document.body.classList.toggle('dark-mode', darkMode);
+    btn.textContent = darkMode ? '☀️ Light' : '🌙 Dark';
+    localStorage.setItem('fk_darkmode', JSON.stringify(darkMode));
+  });
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cartCount');
+  if (badge) {
+    const total = cart.reduce((s, i) => s + i.qty, 0);
+    badge.textContent   = total;
+    badge.style.display = total > 0 ? 'flex' : 'none';
+  }
+}
+
+/* ── Render all cart items ── */
+function renderCart() {
+  const container = document.getElementById('cartItemsContainer');
+  const countEl   = document.getElementById('cartItemCount');
+  if (!container) return;
+
+  const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+  if (countEl) countEl.textContent = `${totalQty} item${totalQty !== 1 ? 's' : ''}`;
+
+  if (cart.length === 0) {
+    container.innerHTML = `
+      <div class="empty-cart">
+        <div class="empty-cart-icon">🛒</div>
+        <h2>Your cart is empty!</h2>
+        <p>Add items to it now.</p>
+        <a href="index.html" class="btn-shop-now">Shop Now</a>
+      </div>`;
+    updatePriceSummary();
+    return;
+  }
+
+  container.innerHTML = cart.map((item, idx) => `
+    <div class="cart-item" id="cart-item-${item.id}">
+      <img class="cart-item-img"
+           src="${item.img}"
+           alt="${item.name}"
+           onerror="this.src='https://placehold.co/110x110/e8f0fe/2874F0?text=${encodeURIComponent(item.name.split(' ')[0])}';this.onerror=null;">
+      <div class="cart-item-info">
+        <p class="cart-item-name">${item.name}</p>
+        <p class="cart-item-brand">Brand: ${item.brand} &nbsp;|&nbsp; Category: ${item.category}</p>
+        <span class="delivery-tag">✔ Free Delivery by Tomorrow</span>
+        <p class="cart-item-price">₹${item.price.toLocaleString('en-IN')}
+          <span style="color:#878787; font-size:.78rem; font-weight:400;"> per unit</span>
+        </p>
+
+        <!-- Quantity row -->
+        <div class="qty-row">
+          <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+          <span class="qty-num" id="qty-${item.id}">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id}, +1)">+</button>
+          <span class="item-subtotal">
+            Subtotal: <strong>₹${(item.price * item.qty).toLocaleString('en-IN')}</strong>
+          </span>
+        </div>
+
+        <!-- Actions -->
+        <div class="cart-item-actions">
+          <button class="btn-remove" onclick="removeFromCart(${item.id})">🗑 Remove</button>
+          <button class="btn-save-later" onclick="saveForLater(${item.id})">❤️ Save for Later</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  updatePriceSummary();
+}
+
+/* ── Quantity change ── */
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty = Math.max(1, item.qty + delta);
+  localStorage.setItem('fk_cart', JSON.stringify(cart));
+  // Update qty display without full re-render
+  const qtyEl = document.getElementById(`qty-${id}`);
+  if (qtyEl) qtyEl.textContent = item.qty;
+  // Re-render subtotal inside that card
+  renderCart();
+  updateCartBadge();
+}
+
+/* ── Remove item ── */
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  localStorage.setItem('fk_cart', JSON.stringify(cart));
+  renderCart();
+  renderSavedForLater();
+  updateCartBadge();
+  showToast('🗑 Item removed from cart');
+}
+
+/* ── Save for Later (move to wishlist) ── */
+function saveForLater(id) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  // Add to wishlist if not already there
+  if (!wishlist.some(w => w.id === id)) {
+    wishlist.push({ ...item });
+    localStorage.setItem('fk_wishlist', JSON.stringify(wishlist));
+  }
+  removeFromCart(id);
+  renderSavedForLater();
+  showToast('❤️ Saved to Wishlist');
+}
+
+/* ── Render Saved for Later (wishlist preview) ── */
+function renderSavedForLater() {
+  const sec  = document.getElementById('savedSection');
+  const grid = document.getElementById('savedGrid');
+  if (!sec || !grid) return;
+  if (wishlist.length === 0) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  grid.innerHTML = wishlist.map(p => `
+    <div class="saved-card">
+      <img src="${p.img}" alt="${p.name}"
+           onerror="this.src='https://placehold.co/80x80/e8f0fe/2874F0?text=P';this.onerror=null;">
+      <p title="${p.name}">${p.name}</p>
+      <span>₹${p.price.toLocaleString('en-IN')}</span>
+      <button class="btn-move-cart" onclick="moveToCart(${p.id})">Move to Cart</button>
+    </div>`).join('');
+}
+
+/* ── Move wishlist item back to cart ── */
+function moveToCart(id) {
+  const item = wishlist.find(w => w.id === id);
+  if (!item) return;
+  wishlist = wishlist.filter(w => w.id !== id);
+  localStorage.setItem('fk_wishlist', JSON.stringify(wishlist));
+  const existing = cart.find(c => c.id === id);
+  if (existing) { existing.qty++; } else { cart.push({ ...item, qty: 1 }); }
+  localStorage.setItem('fk_cart', JSON.stringify(cart));
+  renderCart();
+  renderSavedForLater();
+  updateCartBadge();
+  showToast('🛒 Moved to cart!');
+}
+
+/* ── Price Summary ── */
+function updatePriceSummary() {
+  const subtotal   = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+  // Simulate 10% MRP discount for display
+  const mrp        = Math.round(subtotal * 1.10);
+  const discount   = mrp - subtotal + couponDiscount;
+  const delivery   = subtotal >= 500 ? 0 : 40;
+  const platform   = cart.length > 0 ? 3 : 0;
+  const final      = subtotal - couponDiscount + delivery + platform;
+
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  set('priceItemLabel', `Price (${totalItems} item${totalItems !== 1 ? 's' : ''})`);
+  set('priceTotal',     `₹${mrp.toLocaleString('en-IN')}`);
+  set('priceDiscount',  `− ₹${discount.toLocaleString('en-IN')}`);
+  set('priceDelivery',  delivery === 0 ? 'FREE' : `₹${delivery}`);
+  set('priceFinal',     `₹${Math.max(0, final).toLocaleString('en-IN')}`);
+
+  const savingsEl  = document.getElementById('savingsMsg');
+  const savingsAmt = document.getElementById('savingsAmt');
+  if (discount > 0 && cart.length > 0) {
+    if (savingsEl)  savingsEl.style.display  = 'block';
+    if (savingsAmt) savingsAmt.textContent   = `₹${discount.toLocaleString('en-IN')}`;
+  } else {
+    if (savingsEl) savingsEl.style.display = 'none';
+  }
+}
+
+/* ── Coupon ── */
+function applyCoupon() {
+  const code  = document.getElementById('couponInput').value.trim().toUpperCase();
+  const cart_total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+  if (!COUPONS[code]) { showToast('❌ Invalid coupon code!'); return; }
+
+  const val = COUPONS[code];
+  couponDiscount = val < 1 ? Math.round(cart_total * val) : val;
+  appliedCoupon  = code;
+  updatePriceSummary();
+  showToast(`✅ Coupon "${code}" applied! Saved ₹${couponDiscount.toLocaleString('en-IN')}`);
+}
+
+/* ── Place Order ── */
+function placeOrder() {
+  if (cart.length === 0) { showToast('🛒 Your cart is empty!'); return; }
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0) - couponDiscount + 3;
+  if (confirm(`Confirm order for ₹${Math.max(0,total).toLocaleString('en-IN')}?\n\n(This is a demo — no real payment will be made)`)) {
+    cart = [];
+    localStorage.setItem('fk_cart', JSON.stringify(cart));
+    renderCart();
+    updateCartBadge();
+    showToast('🎉 Order placed successfully! Thank you for shopping.');
+  }
+}
+
+/* ── Toast ── */
+function showToast(msg) {
+  let c = document.getElementById('toastContainer');
+  if (!c) { c = document.createElement('div'); c.id='toastContainer'; c.className='toast-container'; document.body.appendChild(c); }
+  const t = document.createElement('div');
+  t.className = 'toast'; t.innerHTML = msg; c.appendChild(t);
+  requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 3000);
+}
+</script>
+</body>
+</html>

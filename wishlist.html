@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2874F0">
+  <title>My Wishlist — Flipkart Clone</title>
+  <link rel="stylesheet" href="flipkart.css">
+  <link rel="stylesheet" href="ai_features.css">
+  <style>
+    /* ── Wishlist Page Styles ── */
+    .wish-page { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+
+    /* Page header */
+    .wish-page-header {
+      background: #fff;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+    .wish-page-header h1 { font-size: 1.1rem; color: #212121; margin: 0; }
+    .wish-page-header span { color: #878787; font-size: .85rem; }
+
+    /* Sort / filter bar */
+    .wish-controls {
+      background: #fff;
+      border-radius: 8px;
+      padding: .75rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .wish-controls label { font-size: .85rem; font-weight: 600; color: #212121; }
+    .wish-controls select {
+      border: 1.5px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: .82rem;
+      cursor: pointer;
+      background: #fff;
+      color: #212121;
+      outline: none;
+    }
+    .wish-controls select:focus { border-color: #2874F0; }
+    .btn-clear-all {
+      margin-left: auto;
+      background: transparent;
+      border: 1.5px solid #ff6161;
+      color: #ff6161;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-clear-all:hover { background: #ff6161; color: #fff; }
+
+    /* Wishlist grid */
+    .wish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Wishlist card */
+    .wish-card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .wish-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(40,116,240,.15);
+      border-color: #2874F0;
+    }
+
+    /* Remove from wishlist */
+    .wish-remove {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255,255,255,.9);
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-size: .9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,.15);
+      transition: all .2s;
+      z-index: 2;
+    }
+    .wish-remove:hover { background: #ff6161; color: #fff; }
+
+    /* Badge (new / trending) */
+    .wish-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #388E3C;
+      color: #fff;
+      font-size: .65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .wish-badge.hot { background: #FF6161; }
+
+    .wish-img-wrap {
+      width: 100%;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fafafa;
+      border-bottom: 1px solid #f0f0f0;
+      overflow: hidden;
+    }
+    .wish-img-wrap img {
+      max-width: 150px;
+      max-height: 150px;
+      object-fit: contain;
+      transition: transform .25s;
+    }
+    .wish-card:hover .wish-img-wrap img { transform: scale(1.07); }
+
+    .wish-card-body { padding: .9rem; flex: 1; display: flex; flex-direction: column; }
+    .wish-card-name { font-size: .88rem; font-weight: 600; color: #212121; margin: 0 0 .2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wish-card-brand { font-size: .75rem; color: #878787; margin: 0 0 .4rem; }
+    .wish-card-price { font-size: 1rem; font-weight: 700; color: #212121; margin: 0 0 .2rem; }
+    .wish-card-mrp   { font-size: .75rem; color: #878787; text-decoration: line-through; display: inline; margin-right: .3rem; }
+    .wish-card-off   { font-size: .75rem; color: #388E3C; font-weight: 600; display: inline; }
+    .wish-card-rating { font-size: .75rem; color: #388E3C; margin: .3rem 0 .75rem; }
+    .wish-card-delivery { font-size: .72rem; color: #878787; margin-bottom: .75rem; }
+    .wish-card-delivery strong { color: #388E3C; }
+
+    .wish-card-actions { display: flex; gap: .5rem; margin-top: auto; }
+    .btn-add-cart {
+      flex: 1;
+      background: #FF9F00;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 9px 6px;
+      font-size: .78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-add-cart:hover { background: #e58f00; }
+    .btn-buy-now {
+      flex: 1;
+      background: #FB641B;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 9px 6px;
+      font-size: .78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-buy-now:hover { background: #e55a17; }
+
+    /* Empty wishlist */
+    .empty-wish {
+      background: #fff;
+      border-radius: 10px;
+      padding: 4rem 2rem;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      grid-column: 1 / -1;
+    }
+    .empty-wish-icon { font-size: 4rem; margin-bottom: 1rem; display: block; }
+    .empty-wish h2 { color: #212121; font-size: 1.2rem; margin: 0 0 .5rem; }
+    .empty-wish p  { color: #878787; font-size: .9rem; margin: 0 0 1.5rem; }
+    .btn-explore {
+      display: inline-block;
+      background: #2874F0;
+      color: #fff;
+      padding: 12px 32px;
+      border-radius: 4px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: .9rem;
+    }
+    .btn-explore:hover { background: #1a5fd1; }
+
+    /* You might also like section */
+    .also-like {
+      background: #fff;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-top: 1.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    .also-like h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #212121;
+      margin: 0 0 1rem;
+      border-bottom: 2px solid #2874F0;
+      padding-bottom: .6rem;
+    }
+    .also-like-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: .75rem;
+    }
+    .also-card {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: .75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .also-card:hover { border-color: #2874F0; box-shadow: 0 4px 12px rgba(40,116,240,.12); }
+    .also-card img   { width: 90px; height: 90px; object-fit: contain; }
+    .also-card-name  { font-size: .75rem; font-weight: 600; color: #212121; margin: .4rem 0 .2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .also-card-price { font-size: .8rem; font-weight: 700; color: #212121; margin: 0 0 .4rem; }
+    .btn-also-wish   { background: #f0f5ff; border: 1.5px solid #2874F0; color: #2874F0; border-radius: 4px; padding: 4px 8px; font-size: .7rem; font-weight: 600; cursor: pointer; width: 100%; }
+    .btn-also-wish:hover { background: #2874F0; color: #fff; }
+
+    /* Stats bar */
+    .wish-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+    .stat-box {
+      background: #fff;
+      border-radius: 8px;
+      padding: .9rem;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    .stat-num { font-size: 1.4rem; font-weight: 700; color: #2874F0; display: block; }
+    .stat-lbl { font-size: .75rem; color: #878787; }
+
+    /* Dark mode */
+    body.dark-mode .wish-page-header,
+    body.dark-mode .wish-controls,
+    body.dark-mode .wish-card,
+    body.dark-mode .also-like,
+    body.dark-mode .stat-box,
+    body.dark-mode .empty-wish,
+    body.dark-mode .also-card {
+      background: #1e1e1e !important;
+      border-color: #333 !important;
+      color: #e0e0e0 !important;
+    }
+    body.dark-mode .wish-card-name,
+    body.dark-mode .wish-card-price,
+    body.dark-mode .wish-card-brand,
+    body.dark-mode .also-card-name,
+    body.dark-mode .also-card-price,
+    body.dark-mode h1, body.dark-mode h2, body.dark-mode span,
+    body.dark-mode label { color: #e0e0e0 !important; }
+    body.dark-mode .wish-controls select { background: #2a2a2a !important; color: #e0e0e0 !important; border-color: #444 !important; }
+    body.dark-mode .wish-remove { background: rgba(30,30,30,.9) !important; color: #e0e0e0 !important; }
+    body.dark-mode .wish-img-wrap { background: #2a2a2a !important; }
+
+    @media (max-width: 600px) {
+      .wish-grid { grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+      .wish-stats { grid-template-columns: repeat(3, 1fr); }
+      .stat-num { font-size: 1.1rem; }
+      .wish-card-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<header>
+  <div class="head">
+    <div class="logo">
+      <a href="index.html"><img src="logo.png" title="Flipkart" alt="Flipkart Logo"></a>
+    </div>
+    <div class="search">
+      <button class="search-button" type="button">
+        <img src="image.png" title="Search" alt="Search">
+      </button>
+      <input type="text" id="wishSearchInput" placeholder="Search your wishlist…">
+    </div>
+    <div class="right">
+      <div class="cart" title="Cart">
+        <a href="cart.html" style="position:relative;">
+          <img src="https://static-assets-web.flixcart.com/batman-returns/batman-returns/p/images/header_cart-eed150.svg" alt="Cart">
+          <span>Cart</span>
+          <span id="cartCount" class="cart-badge">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── BREADCRUMB ── -->
+<div style="background:#f1f2f4; padding:.5rem 1rem; font-size:.82rem; color:#878787;">
+  <a href="index.html" style="color:#2874F0; text-decoration:none;">Home</a>
+  &nbsp;›&nbsp; My Wishlist
+</div>
+
+<!-- ── MAIN ── -->
+<div class="wish-page">
+
+  <!-- Stats -->
+  <div class="wish-stats" id="wishStats">
+    <div class="stat-box">
+      <span class="stat-num" id="statCount">0</span>
+      <span class="stat-lbl">Items Saved</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="statValue">₹0</span>
+      <span class="stat-lbl">Total Value</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="statSaved">₹0</span>
+      <span class="stat-lbl">Est. Savings</span>
+    </div>
+  </div>
+
+  <!-- Page header -->
+  <div class="wish-page-header">
+    <h1>❤️ My Wishlist</h1>
+    <span id="wishItemCount">0 items</span>
+  </div>
+
+  <!-- Controls -->
+  <div class="wish-controls">
+    <label for="wishSort">Sort by:</label>
+    <select id="wishSort">
+      <option value="default">Default</option>
+      <option value="priceLow">Price: Low to High</option>
+      <option value="priceHigh">Price: High to Low</option>
+      <option value="rating">Rating</option>
+      <option value="nameAZ">Name: A → Z</option>
+    </select>
+
+    <label for="wishCatFilter">Category:</label>
+    <select id="wishCatFilter">
+      <option value="all">All</option>
+      <option value="mobiles">Mobiles</option>
+      <option value="laptops">Laptops</option>
+      <option value="electronics">Electronics</option>
+      <option value="tvs">TVs</option>
+      <option value="fashion">Fashion</option>
+      <option value="home">Home</option>
+      <option value="beauty">Beauty</option>
+      <option value="furniture">Furniture</option>
+    </select>
+
+    <button class="btn-clear-all" onclick="clearAllWishlist()">🗑 Clear All</button>
+  </div>
+
+  <!-- Wishlist grid -->
+  <div class="wish-grid" id="wishGrid"></div>
+
+  <!-- You might also like -->
+  <div class="also-like" id="alsoLikeSection">
+    <h2>💡 You Might Also Like <span class="ai-badge">AI Powered</span></h2>
+    <div class="also-like-grid" id="alsoLikeGrid"></div>
+  </div>
+
+</div>
+
+<!-- Dark mode toggle -->
+<button id="darkModeToggle" class="dark-toggle-btn"
+  style="position:fixed; top:70px; right:16px; z-index:999;">🌙 Dark</button>
+
+<!-- Toast -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+/* ============================================================
+   WISHLIST PAGE SCRIPT
+   ============================================================ */
+
+/* ── Product master data (same as script.js) ── */
+const PRODUCTS = [
+  { id:1,  name:"Samsung Galaxy S24",          category:"mobiles",     price:74999,  rating:4.5, popularity:95, brand:"Samsung",   img:"https://images.samsung.com/is/image/samsung/p6pim/levant/2401/gallery/levant-galaxy-s24-s921-sm-s921bzadeub-thumb-539197696?$650_519_PNG$" },
+  { id:2,  name:"Redmi Note 13 Pro",            category:"mobiles",     price:24999,  rating:4.3, popularity:88, brand:"Xiaomi",    img:"https://i01.appmifile.com/v1/MI_18455B3E4DA706226CF7535A58E875F0/pms_1697793545.png" },
+  { id:3,  name:"iPhone 15",                    category:"mobiles",     price:79999,  rating:4.7, popularity:97, brand:"Apple",     img:"https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-finish-select-202309-6-1inch-pink?wid=300&hei=300&fmt=jpeg&qlt=95" },
+  { id:4,  name:"OnePlus 12",                   category:"mobiles",     price:64999,  rating:4.4, popularity:82, brand:"OnePlus",   img:"https://image01.oneplus.net/ebp/202401/02/1-m00-52-f6-rb8bwwwlv2saanksaabukqxwtu0869.png" },
+  { id:5,  name:"Realme Narzo 70",              category:"mobiles",     price:13999,  rating:4.1, popularity:70, brand:"Realme",    img:"https://image.realme.com/upload/20240326/1711453896_fd57dc76d41cde40.png" },
+  { id:6,  name:"HP Pavilion 15",               category:"laptops",     price:54999,  rating:4.2, popularity:80, brand:"HP",        img:"https://ssl-product-images.www8-hp.com/digmedialib/prodimg/knowledgebase/c08581205.png" },
+  { id:7,  name:"Dell Inspiron 15",             category:"laptops",     price:61999,  rating:4.3, popularity:78, brand:"Dell",      img:"https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/inspiron-notebooks/inspiron-15-3520/media-gallery/black/notebook-inspiron-15-3520-black-gallery-2.psd?fmt=jpg&wid=300&hei=300" },
+  { id:8,  name:"MacBook Air M2",               category:"laptops",     price:114900, rating:4.8, popularity:96, brand:"Apple",     img:"https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/macbook-air-midnight-config-20220606?wid=300&hei=300&fmt=jpeg&qlt=90" },
+  { id:9,  name:"Lenovo IdeaPad 3",             category:"laptops",     price:38999,  rating:4.0, popularity:72, brand:"Lenovo",    img:"https://p3-ofp.static.pub//fes/cms/2022/09/23/0il2wg7p2x5qkwm5q8uqzg4vspyvv0399534.png" },
+  { id:10, name:"Asus VivoBook 16",             category:"laptops",     price:49999,  rating:4.1, popularity:75, brand:"Asus",      img:"https://dlcdnwebimgs.asus.com/gain/A3A43F6D-E3FD-4537-B6B1-5B9D4C40E544/w300" },
+  { id:11, name:"boAt Rockerz 450",             category:"electronics", price:1499,   rating:4.2, popularity:91, brand:"boAt",      img:"https://www.boat-lifestyle.com/cdn/shop/products/Rockerz450R-ActiveBlack_1_1024x1024.jpg?v=1647854183" },
+  { id:12, name:"Sony WH-1000XM5",              category:"electronics", price:24990,  rating:4.7, popularity:85, brand:"Sony",      img:"https://www.sony.co.in/image/5d02da5df552836db8bb2153e1be3c2c?fmt=png-alpha&wid=300" },
+  { id:13, name:"JBL Flip 6 Speaker",           category:"electronics", price:8999,   rating:4.5, popularity:88, brand:"JBL",       img:"https://in.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw4484db63/JBL_FLIP6_Product%20Image_Hero_Black.png?sw=300&sh=300&sm=fit" },
+  { id:14, name:"Fastrack Reflex Beat",         category:"electronics", price:2499,   rating:4.0, popularity:78, brand:"Fastrack",  img:"https://www.fastrack.in/dw/image/v2/BCWJ_PRD/on/demandware.static/-/Sites-titan-master/default/dw89f2b47e/images/Fastrack/Catalog/90111PP04_2.jpg?sw=300" },
+  { id:15, name:"Fire-Boltt Phoenix Ultra",     category:"electronics", price:1299,   rating:3.8, popularity:67, brand:"Fire-Boltt",img:"https://m.media-amazon.com/images/I/61jMTjJCCDL._SX300_SY300_QL70_FMwebp_.jpg" },
+  { id:16, name:'Samsung 43" Crystal 4K',       category:"tvs",         price:36999,  rating:4.4, popularity:84, brand:"Samsung",   img:"https://images.samsung.com/is/image/samsung/p6pim/in/ua43bue8asrxtw/gallery/in-crystal-uhd-bu8000-ua43bue8asrxtw-531649727?$650_519_PNG$" },
+  { id:17, name:'Mi TV 5X 32"',                 category:"tvs",         price:13999,  rating:4.1, popularity:75, brand:"Xiaomi",    img:"https://i01.appmifile.com/v1/MI_18455B3E4DA706226CF7535A58E875F0/pms_1617089284.png" },
+  { id:18, name:'LG 55" OLED C3',               category:"tvs",         price:149999, rating:4.8, popularity:90, brand:"LG",        img:"https://www.lg.com/in/images/tvs/md08003659/gallery/D-01.jpg" },
+  { id:19, name:"Roadster Men's T-Shirt",       category:"fashion",     price:499,    rating:4.0, popularity:82, brand:"Roadster",  img:"https://assets.myntassets.com/h_420,q_90,w_294/v1/assets/images/2024/OCTOBER/24/5WKj9Hvt_09dbcde5327748bfbd71ea1afa3d8c0e.jpg" },
+  { id:20, name:"Nike Air Max 270",             category:"fashion",     price:9999,   rating:4.5, popularity:89, brand:"Nike",      img:"https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/awjogtnt54s1gxhzq40o/air-max-270-shoes-2V5C4p.png" },
+  { id:21, name:"Levi's 511 Slim Jeans",        category:"fashion",     price:2799,   rating:4.3, popularity:86, brand:"Levi's",    img:"https://lsco.scene7.com/is/image/lsco/045112406-front-pdp?fmt=jpeg&qlt=70&resMode=bisharp&fit=crop,0&op_usm=0.6,0.6,8&wid=300&hei=300" },
+  { id:22, name:"Prestige Electric Kettle",     category:"home",        price:799,    rating:4.1, popularity:73, brand:"Prestige",  img:"https://www.prestige.in/cdn/shop/products/PKOSS_1.8-LTR_Electric_Kettle_1800W_Steel_50738_prestige_india_1.jpg?v=1696919906&width=300" },
+  { id:23, name:"Bajaj Mixer Grinder 750W",     category:"home",        price:1699,   rating:4.2, popularity:76, brand:"Bajaj",     img:"https://www.bajajelectricals.com/media/catalog/product/cache/11abd6e7bc28af2d54f59571e6b8c3fd/g/x/gx8_mixer_grinder.jpg" },
+  { id:24, name:"Orient Wall Clock",            category:"home",        price:449,    rating:3.9, popularity:61, brand:"Orient",    img:"https://m.media-amazon.com/images/I/61CMwLSxreL._SX300_SY300_QL70_FMwebp_.jpg" },
+  { id:25, name:"Lakme Absolute Face Wash",     category:"beauty",      price:149,    rating:4.2, popularity:79, brand:"Lakme",     img:"https://www.lakmeindia.com/cdn/shop/products/Lakme9toFiveMoistureAloeVeraFaceWash100g_1.jpg?v=1677133484&width=300" },
+  { id:26, name:"Maybelline SuperStay Lipstick",category:"beauty",      price:399,    rating:4.4, popularity:83, brand:"Maybelline",img:"https://media.nykaa.com/media/catalog/product/cache/9cc645c4a9b76d60e39bc08d2eba90a8/m/a/maybelline-color-sensational-creamy-matte-lipstick.jpg" },
+  { id:27, name:"Wakefit Orthopaedic Mattress", category:"furniture",   price:8999,   rating:4.5, popularity:80, brand:"Wakefit",   img:"https://www.wakefit.co/cdn/shop/products/orthopedic-memory-foam-mattress.jpg?v=1690539609&width=300" },
+  { id:28, name:"Nilkamal 3-Seater Sofa",       category:"furniture",   price:14999,  rating:4.2, popularity:68, brand:"Nilkamal",  img:"https://www.nilkamalfurniture.com/media/catalog/product/cache/7a5bb88b2c77ef0c16753c50e67a9291/n/i/nilkamal_trinity_3_seater_sofa.jpg" },
+];
+
+/* ── State ── */
+let wishlist = JSON.parse(localStorage.getItem('fk_wishlist')) || [];
+let cart     = JSON.parse(localStorage.getItem('fk_cart'))     || [];
+let darkMode = JSON.parse(localStorage.getItem('fk_darkmode')) || false;
+
+/* ── Init ── */
+document.addEventListener('DOMContentLoaded', () => {
+  applyDarkMode();
+  renderWishlist();
+  renderAlsoLike();
+  updateCartBadge();
+  wireControls();
+  wireDarkToggle();
+  wireSearch();
+});
+
+function applyDarkMode() {
+  document.body.classList.toggle('dark-mode', darkMode);
+  const btn = document.getElementById('darkModeToggle');
+  if (btn) btn.textContent = darkMode ? '☀️ Light' : '🌙 Dark';
+}
+
+function wireDarkToggle() {
+  const btn = document.getElementById('darkModeToggle');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    darkMode = !darkMode;
+    document.body.classList.toggle('dark-mode', darkMode);
+    btn.textContent = darkMode ? '☀️ Light' : '🌙 Dark';
+    localStorage.setItem('fk_darkmode', JSON.stringify(darkMode));
+  });
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cartCount');
+  if (!badge) return;
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  badge.textContent   = total;
+  badge.style.display = total > 0 ? 'flex' : 'none';
+}
+
+/* ── Wire sort / filter controls ── */
+function wireControls() {
+  document.getElementById('wishSort').addEventListener('change',      renderWishlist);
+  document.getElementById('wishCatFilter').addEventListener('change', renderWishlist);
+}
+
+/* ── Live wishlist search ── */
+function wireSearch() {
+  const input = document.getElementById('wishSearchInput');
+  if (!input) return;
+  let timer;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(renderWishlist, 200);
+  });
+}
+
+/* ── Render wishlist grid ── */
+function renderWishlist() {
+  const grid      = document.getElementById('wishGrid');
+  const countEl   = document.getElementById('wishItemCount');
+  const sort      = document.getElementById('wishSort').value;
+  const cat       = document.getElementById('wishCatFilter').value;
+  const query     = (document.getElementById('wishSearchInput')?.value || '').trim().toLowerCase();
+
+  if (!grid) return;
+
+  let list = [...wishlist];
+
+  /* Filter by category */
+  if (cat !== 'all') list = list.filter(p => p.category === cat);
+
+  /* Filter by search */
+  if (query) list = list.filter(p =>
+    p.name.toLowerCase().includes(query) ||
+    p.brand.toLowerCase().includes(query)
+  );
+
+  /* Sort */
+  switch (sort) {
+    case 'priceLow':  list.sort((a, b) => a.price - b.price); break;
+    case 'priceHigh': list.sort((a, b) => b.price - a.price); break;
+    case 'rating':    list.sort((a, b) => b.rating - a.rating); break;
+    case 'nameAZ':    list.sort((a, b) => a.name.localeCompare(b.name)); break;
+  }
+
+  if (countEl) countEl.textContent = `${wishlist.length} item${wishlist.length !== 1 ? 's' : ''}`;
+
+  updateStats();
+
+  if (list.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-wish">
+        <span class="empty-wish-icon">💔</span>
+        <h2>${wishlist.length === 0 ? 'Your wishlist is empty!' : 'No results found.'}</h2>
+        <p>${wishlist.length === 0 ? 'Save items you love by clicking the ❤️ icon.' : 'Try a different search or category.'}</p>
+        <a href="index.html" class="btn-explore">Explore Products</a>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(p => wishCard(p)).join('');
+}
+
+function wishCard(p) {
+  const mrp     = Math.round(p.price * 1.15);
+  const offPct  = Math.round(((mrp - p.price) / mrp) * 100);
+  const stars   = '⭐'.repeat(Math.round(p.rating));
+  const badge   = p.popularity >= 90 ? '<span class="wish-badge hot">🔥 Hot</span>'
+                : p.rating >= 4.5    ? '<span class="wish-badge">⭐ Top Rated</span>'
+                : '';
+  return `
+  <div class="wish-card" id="wcard-${p.id}">
+    ${badge}
+    <button class="wish-remove" onclick="removeFromWishlist(${p.id})" title="Remove from Wishlist">✕</button>
+    <div class="wish-img-wrap">
+      <img src="${p.img}" alt="${p.name}"
+           onerror="this.src='https://placehold.co/150x150/e8f0fe/2874F0?text=${encodeURIComponent(p.name.split(' ')[0])}';this.onerror=null;">
+    </div>
+    <div class="wish-card-body">
+      <p class="wish-card-name" title="${p.name}">${p.name}</p>
+      <p class="wish-card-brand">${p.brand} &nbsp;·&nbsp; ${p.category}</p>
+      <p class="wish-card-price">
+        ₹${p.price.toLocaleString('en-IN')}
+        <span class="wish-card-mrp">₹${mrp.toLocaleString('en-IN')}</span>
+        <span class="wish-card-off">${offPct}% off</span>
+      </p>
+      <p class="wish-card-rating">${stars} (${p.rating}/5)</p>
+      <p class="wish-card-delivery">🚚 <strong>Free Delivery</strong> by Tomorrow</p>
+      <div class="wish-card-actions">
+        <button class="btn-add-cart" onclick="addToCartFromWish(${p.id})">🛒 Add to Cart</button>
+        <button class="btn-buy-now"  onclick="buyNow(${p.id})">⚡ Buy Now</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── Stats bar ── */
+function updateStats() {
+  const total  = wishlist.reduce((s, p) => s + p.price, 0);
+  const mrpSum = wishlist.reduce((s, p) => s + Math.round(p.price * 1.15), 0);
+  const saved  = mrpSum - total;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('statCount', wishlist.length);
+  set('statValue', '₹' + total.toLocaleString('en-IN'));
+  set('statSaved', '₹' + saved.toLocaleString('en-IN'));
+}
+
+/* ── Remove from wishlist ── */
+function removeFromWishlist(id) {
+  wishlist = wishlist.filter(p => p.id !== id);
+  localStorage.setItem('fk_wishlist', JSON.stringify(wishlist));
+  const card = document.getElementById(`wcard-${id}`);
+  if (card) {
+    card.style.transition = 'opacity .3s, transform .3s';
+    card.style.opacity    = '0';
+    card.style.transform  = 'scale(.9)';
+    setTimeout(() => { renderWishlist(); renderAlsoLike(); }, 300);
+  }
+  showToast('💔 Removed from Wishlist');
+}
+
+/* ── Add to cart from wishlist ── */
+function addToCartFromWish(id) {
+  const p = wishlist.find(w => w.id === id) || PRODUCTS.find(p => p.id === id);
+  if (!p) return;
+  const existing = cart.find(c => c.id === id);
+  if (existing) { existing.qty++; } else { cart.push({ ...p, qty: 1 }); }
+  localStorage.setItem('fk_cart', JSON.stringify(cart));
+  updateCartBadge();
+  showToast(`✅ "${p.name}" added to cart!`);
+}
+
+/* ── Buy Now (add to cart + redirect) ── */
+function buyNow(id) {
+  addToCartFromWish(id);
+  setTimeout(() => { window.location.href = 'cart.html'; }, 500);
+}
+
+/* ── Clear all wishlist ── */
+function clearAllWishlist() {
+  if (wishlist.length === 0) { showToast('❤️ Wishlist is already empty!'); return; }
+  if (confirm(`Remove all ${wishlist.length} items from your wishlist?`)) {
+    wishlist = [];
+    localStorage.setItem('fk_wishlist', JSON.stringify(wishlist));
+    renderWishlist();
+    renderAlsoLike();
+    showToast('🗑 Wishlist cleared');
+  }
+}
+
+/* ── AI: "You Might Also Like" ── */
+function renderAlsoLike() {
+  const grid = document.getElementById('alsoLikeGrid');
+  if (!grid) return;
+
+  const wishIds = new Set(wishlist.map(p => p.id));
+
+  /* Build preference from wishlist categories */
+  const catWeight = {};
+  wishlist.forEach(p => { catWeight[p.category] = (catWeight[p.category] || 0) + 1; });
+
+  let suggestions;
+  if (Object.keys(catWeight).length === 0) {
+    /* No wishlist — show top popular */
+    suggestions = [...PRODUCTS].sort((a, b) => b.popularity - a.popularity).slice(0, 8);
+  } else {
+    suggestions = PRODUCTS
+      .filter(p => !wishIds.has(p.id))
+      .map(p => ({ ...p, score: (catWeight[p.category] || 0) * 3 + p.popularity / 100 + p.rating / 5 }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8);
+  }
+
+  grid.innerHTML = suggestions.map(p => `
+    <div class="also-card" onclick="window.location.href='product.html?id=${p.id}'">
+      <img src="${p.img}" alt="${p.name}"
+           onerror="this.src='https://placehold.co/90x90/e8f0fe/2874F0?text=P';this.onerror=null;">
+      <p class="also-card-name" title="${p.name}">${p.name}</p>
+      <p class="also-card-price">₹${p.price.toLocaleString('en-IN')}</p>
+      <button class="btn-also-wish" onclick="event.stopPropagation(); addAlsoToWish(${p.id})">❤️ Wishlist</button>
+    </div>`).join('');
+}
+
+function addAlsoToWish(id) {
+  const p = PRODUCTS.find(pr => pr.id === id);
+  if (!p) return;
+  if (!wishlist.some(w => w.id === id)) {
+    wishlist.push(p);
+    localStorage.setItem('fk_wishlist', JSON.stringify(wishlist));
+    renderWishlist();
+    renderAlsoLike();
+    showToast(`❤️ "${p.name}" added to Wishlist!`);
+  } else {
+    showToast('Already in your Wishlist!');
+  }
+}
+
+/* ── Toast ── */
+function showToast(msg) {
+  let c = document.getElementById('toastContainer');
+  if (!c) { c = document.createElement('div'); c.id = 'toastContainer'; c.className = 'toast-container'; document.body.appendChild(c); }
+  const t = document.createElement('div');
+  t.className = 'toast'; t.innerHTML = msg; c.appendChild(t);
+  requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 3000);
+}
+</script>
+</body>
+</html>

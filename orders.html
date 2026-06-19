@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2874F0">
+  <title>My Orders — Flipkart Clone</title>
+  <link rel="stylesheet" href="flipkart.css">
+  <link rel="stylesheet" href="ai_features.css">
+  <style>
+    /* ── Orders Page ── */
+    .orders-page { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
+
+    .orders-header {
+      background: #fff;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+    .orders-header h1 { font-size: 1.15rem; font-weight: 700; color: #212121; margin: 0; }
+
+    /* Filter tabs */
+    .order-tabs {
+      display: flex;
+      gap: .5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .order-tab {
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1.5px solid #e0e0e0;
+      background: #fff;
+      color: #212121;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .order-tab.active, .order-tab:hover {
+      background: #2874F0;
+      color: #fff;
+      border-color: #2874F0;
+    }
+
+    /* Order search */
+    .order-search {
+      background: #fff;
+      border-radius: 8px;
+      padding: .75rem 1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      display: flex;
+      gap: .6rem;
+    }
+    .order-search input {
+      flex: 1;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: .85rem;
+      outline: none;
+      color: #212121;
+    }
+    .order-search input:focus { border-color: #2874F0; }
+    .btn-search-order {
+      background: #2874F0;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 18px;
+      font-size: .85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Order cards */
+    .order-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      margin-bottom: 1rem;
+      overflow: hidden;
+      transition: box-shadow .2s;
+    }
+    .order-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.13); }
+
+    /* Order card header */
+    .order-card-head {
+      background: #f9f9f9;
+      padding: .75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f0f0f0;
+      flex-wrap: wrap;
+      gap: .4rem;
+    }
+    .order-id     { font-size: .78rem; color: #878787; }
+    .order-id strong { color: #212121; }
+    .order-date   { font-size: .78rem; color: #878787; }
+    .order-total  { font-size: .9rem; font-weight: 700; color: #212121; }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: .75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .status-delivered  { background: #e8f5e9; color: #388E3C; }
+    .status-shipped    { background: #e3f2fd; color: #1976D2; }
+    .status-processing { background: #fff8e1; color: #F57F17; }
+    .status-cancelled  { background: #ffebee; color: #c62828; }
+    .status-returned   { background: #f3e5f5; color: #7b1fa2; }
+
+    /* Order items */
+    .order-items { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: .85rem; }
+    .order-item  { display: flex; gap: 1rem; align-items: flex-start; }
+    .order-item-img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      background: #fafafa;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .order-item-info { flex: 1; min-width: 0; }
+    .order-item-name  { font-size: .88rem; font-weight: 600; color: #212121; margin: 0 0 .2rem; }
+    .order-item-brand { font-size: .75rem; color: #878787; margin: 0 0 .3rem; }
+    .order-item-price { font-size: .9rem; font-weight: 700; color: #212121; margin: 0 0 .2rem; }
+    .order-item-qty   { font-size: .75rem; color: #878787; }
+
+    /* Tracking timeline */
+    .order-tracking {
+      padding: 0 1.25rem 1rem;
+      border-top: 1px solid #f5f5f5;
+    }
+    .tracking-title { font-size: .82rem; font-weight: 700; color: #212121; margin: .75rem 0 .6rem; }
+    .timeline {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+      padding-bottom: .25rem;
+    }
+    .tl-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      min-width: 80px;
+      position: relative;
+    }
+    .tl-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .6rem;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+    .tl-dot.done   { background: #388E3C; color: #fff; }
+    .tl-dot.active { background: #2874F0; color: #fff; box-shadow: 0 0 0 3px rgba(40,116,240,.25); }
+    .tl-line {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 100%;
+      height: 2px;
+      background: #e0e0e0;
+      z-index: 0;
+    }
+    .tl-line.done { background: #388E3C; }
+    .tl-label { font-size: .65rem; color: #878787; text-align: center; margin-top: .35rem; line-height: 1.3; }
+    .tl-label.done   { color: #388E3C; font-weight: 600; }
+    .tl-label.active { color: #2874F0; font-weight: 600; }
+
+    /* Order footer actions */
+    .order-card-foot {
+      padding: .75rem 1.25rem;
+      background: #f9f9f9;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      gap: .6rem;
+      flex-wrap: wrap;
+    }
+    .btn-order-action {
+      padding: 7px 16px;
+      border-radius: 5px;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid;
+      transition: all .2s;
+    }
+    .btn-track    { background: #fff; border-color: #2874F0; color: #2874F0; }
+    .btn-track:hover { background: #2874F0; color: #fff; }
+    .btn-return   { background: #fff; border-color: #FF9F00; color: #FF9F00; }
+    .btn-return:hover { background: #FF9F00; color: #fff; }
+    .btn-review   { background: #fff; border-color: #388E3C; color: #388E3C; }
+    .btn-review:hover { background: #388E3C; color: #fff; }
+    .btn-reorder  { background: #FB641B; border-color: #FB641B; color: #fff; }
+    .btn-reorder:hover { background: #e55a17; border-color: #e55a17; }
+    .btn-cancel   { background: #fff; border-color: #FF6161; color: #FF6161; }
+    .btn-cancel:hover { background: #FF6161; color: #fff; }
+
+    /* Invoice download */
+    .invoice-link { font-size: .78rem; color: #2874F0; cursor: pointer; margin-left: auto; text-decoration: underline; }
+
+    /* Empty orders */
+    .empty-orders {
+      background: #fff;
+      border-radius: 10px;
+      padding: 4rem 2rem;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    .empty-orders-icon { font-size: 4rem; display: block; margin-bottom: 1rem; }
+    .empty-orders h2   { color: #212121; font-size: 1.2rem; margin: 0 0 .5rem; }
+    .empty-orders p    { color: #878787; font-size: .9rem; margin: 0 0 1.5rem; }
+    .btn-start-shopping {
+      display: inline-block;
+      background: #2874F0;
+      color: #fff;
+      padding: 12px 32px;
+      border-radius: 4px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .btn-start-shopping:hover { background: #1a5fd1; }
+
+    /* Dark mode */
+    body.dark-mode .orders-header, body.dark-mode .order-card,
+    body.dark-mode .order-search, body.dark-mode .empty-orders {
+      background: #1e1e1e !important;
+      color: #e0e0e0 !important;
+      border-color: #333 !important;
+    }
+    body.dark-mode .order-card-head, body.dark-mode .order-card-foot { background: #252525 !important; }
+    body.dark-mode .order-tab   { background: #2a2a2a !important; color: #e0e0e0 !important; border-color: #444 !important; }
+    body.dark-mode .order-tab.active { background: #2874F0 !important; }
+    body.dark-mode .order-search input { background: #2a2a2a !important; color: #e0e0e0 !important; border-color: #444 !important; }
+    body.dark-mode .order-item-name, body.dark-mode .order-item-price,
+    body.dark-mode h1, body.dark-mode strong { color: #e0e0e0 !important; }
+    body.dark-mode .order-item-img { background: #2a2a2a !important; border-color: #444 !important; }
+    body.dark-mode .tl-line { background: #444 !important; }
+
+    @media (max-width: 600px) {
+      .order-item { flex-wrap: wrap; }
+      .order-item-img { width: 60px; height: 60px; }
+      .order-card-head { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<header>
+  <div class="head">
+    <div class="logo">
+      <a href="index.html"><img src="logo.png" title="Flipkart" alt="Flipkart Logo"></a>
+    </div>
+    <div class="search">
+      <button class="search-button" type="button" onclick="window.location.href='index.html'">
+        <img src="image.png" title="Search" alt="Search">
+      </button>
+      <input type="text" placeholder="Search for Products, Brands and More"
+             onkeydown="if(event.key==='Enter') window.location.href='index.html'">
+    </div>
+    <div class="right">
+      <div class="cart" title="Cart">
+        <a href="cart.html" style="position:relative;">
+          <img src="https://static-assets-web.flixcart.com/batman-returns/batman-returns/p/images/header_cart-eed150.svg" alt="Cart">
+          <span>Cart</span>
+          <span id="cartCount" class="cart-badge">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── BREADCRUMB ── -->
+<nav style="background:#f1f2f4; padding:.5rem 1rem; font-size:.82rem; color:#878787;">
+  <a href="index.html" style="color:#2874F0; text-decoration:none;">Home</a>
+  &nbsp;›&nbsp; My Orders
+</nav>
+
+<!-- ── MAIN ── -->
+<div class="orders-page">
+
+  <div class="orders-header">
+    <h1>📦 My Orders</h1>
+    <span id="orderCountLabel" style="color:#878787; font-size:.85rem;"></span>
+  </div>
+
+  <!-- Filter tabs -->
+  <div class="order-tabs">
+    <button class="order-tab active" onclick="filterOrders('all', this)">All Orders</button>
+    <button class="order-tab" onclick="filterOrders('delivered', this)">✅ Delivered</button>
+    <button class="order-tab" onclick="filterOrders('shipped', this)">🚚 Shipped</button>
+    <button class="order-tab" onclick="filterOrders('processing', this)">⏳ Processing</button>
+    <button class="order-tab" onclick="filterOrders('cancelled', this)">❌ Cancelled</button>
+    <button class="order-tab" onclick="filterOrders('returned', this)">↩ Returned</button>
+  </div>
+
+  <!-- Search -->
+  <div class="order-search">
+    <input type="text" id="orderSearchInput" placeholder="Search by product name or Order ID…" oninput="renderOrders()">
+    <button class="btn-search-order" onclick="renderOrders()">Search</button>
+  </div>
+
+  <!-- Orders list -->
+  <div id="ordersList"></div>
+
+</div>
+
+<!-- Dark mode toggle -->
+<button id="darkModeToggle" class="dark-toggle-btn"
+  style="position:fixed; top:70px; right:16px; z-index:999;">🌙 Dark</button>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+/* ============================================================
+   ORDERS PAGE SCRIPT
+   ============================================================ */
+
+const PRODUCTS = [
+  { id:1,  name:"Samsung Galaxy S24",          category:"mobiles",     price:74999,  rating:4.5, brand:"Samsung",   img:"https://images.samsung.com/is/image/samsung/p6pim/levant/2401/gallery/levant-galaxy-s24-s921-sm-s921bzadeub-thumb-539197696?$650_519_PNG$" },
+  { id:3,  name:"iPhone 15",                    category:"mobiles",     price:79999,  rating:4.7, brand:"Apple",     img:"https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-finish-select-202309-6-1inch-pink?wid=300&hei=300&fmt=jpeg&qlt=95" },
+  { id:8,  name:"MacBook Air M2",               category:"laptops",     price:114900, rating:4.8, brand:"Apple",     img:"https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/macbook-air-midnight-config-20220606?wid=300&hei=300&fmt=jpeg&qlt=90" },
+  { id:11, name:"boAt Rockerz 450",             category:"electronics", price:1499,   rating:4.2, brand:"boAt",      img:"https://www.boat-lifestyle.com/cdn/shop/products/Rockerz450R-ActiveBlack_1_1024x1024.jpg?v=1647854183" },
+  { id:12, name:"Sony WH-1000XM5",              category:"electronics", price:24990,  rating:4.7, brand:"Sony",      img:"https://www.sony.co.in/image/5d02da5df552836db8bb2153e1be3c2c?fmt=png-alpha&wid=300" },
+  { id:20, name:"Nike Air Max 270",             category:"fashion",     price:9999,   rating:4.5, brand:"Nike",      img:"https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/awjogtnt54s1gxhzq40o/air-max-270-shoes-2V5C4p.png" },
+  { id:27, name:"Wakefit Orthopaedic Mattress", category:"furniture",   price:8999,   rating:4.5, brand:"Wakefit",   img:"https://www.wakefit.co/cdn/shop/products/orthopedic-memory-foam-mattress.jpg?v=1690539609&width=300" },
+  { id:2,  name:"Redmi Note 13 Pro",            category:"mobiles",     price:24999,  rating:4.3, brand:"Xiaomi",    img:"https://i01.appmifile.com/v1/MI_18455B3E4DA706226CF7535A58E875F0/pms_1697793545.png" },
+];
+
+/* ── Generate sample orders ── */
+const SAMPLE_ORDERS = [
+  {
+    id: "OD1234567890",
+    date: "15 Jun 2025",
+    status: "delivered",
+    total: 79999 + 24990,
+    items: [
+      { ...PRODUCTS[0], qty: 1 },
+      { ...PRODUCTS[4], qty: 1 },
+    ],
+    trackingSteps: ["Ordered", "Packed", "Shipped", "Out for Delivery", "Delivered"],
+    currentStep: 4,
+    address: "A-12, Sector 15, New Delhi — 110001",
+  },
+  {
+    id: "OD9876543210",
+    date: "12 Jun 2025",
+    status: "shipped",
+    total: 114900,
+    items: [{ ...PRODUCTS[2], qty: 1 }],
+    trackingSteps: ["Ordered", "Packed", "Shipped", "Out for Delivery", "Delivered"],
+    currentStep: 2,
+    address: "B-45, Lajpat Nagar, New Delhi — 110024",
+  },
+  {
+    id: "OD5647382910",
+    date: "10 Jun 2025",
+    status: "processing",
+    total: 1499 + 9999,
+    items: [
+      { ...PRODUCTS[3], qty: 2 },
+      { ...PRODUCTS[5], qty: 1 },
+    ],
+    trackingSteps: ["Ordered", "Packed", "Shipped", "Out for Delivery", "Delivered"],
+    currentStep: 0,
+    address: "C-7, Vasant Kunj, New Delhi — 110070",
+  },
+  {
+    id: "OD1928374650",
+    date: "5 Jun 2025",
+    status: "delivered",
+    total: 8999,
+    items: [{ ...PRODUCTS[6], qty: 1 }],
+    trackingSteps: ["Ordered", "Packed", "Shipped", "Out for Delivery", "Delivered"],
+    currentStep: 4,
+    address: "D-88, Dwarka Sector 12, New Delhi — 110075",
+  },
+  {
+    id: "OD7463829105",
+    date: "1 Jun 2025",
+    status: "cancelled",
+    total: 24999,
+    items: [{ ...PRODUCTS[7], qty: 1 }],
+    trackingSteps: ["Ordered", "Cancelled"],
+    currentStep: 1,
+    address: "E-23, Rohini Sector 3, New Delhi — 110085",
+  },
+  {
+    id: "OD3847261905",
+    date: "25 May 2025",
+    status: "returned",
+    total: 24990,
+    items: [{ ...PRODUCTS[4], qty: 1 }],
+    trackingSteps: ["Delivered", "Return Requested", "Picked Up", "Refund Initiated", "Refunded"],
+    currentStep: 4,
+    address: "F-11, Mayur Vihar Phase 1, New Delhi — 110091",
+  },
+];
+
+/* ── State ── */
+let cart     = JSON.parse(localStorage.getItem('fk_cart'))     || [];
+let darkMode = JSON.parse(localStorage.getItem('fk_darkmode')) || false;
+let orders   = JSON.parse(localStorage.getItem('fk_orders'))   || SAMPLE_ORDERS;
+let activeFilter = 'all';
+
+/* Save sample orders if first time */
+if (!localStorage.getItem('fk_orders')) {
+  localStorage.setItem('fk_orders', JSON.stringify(SAMPLE_ORDERS));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyDarkMode();
+  wireDarkToggle();
+  renderOrders();
+  updateCartBadge();
+});
+
+/* ── Dark mode ── */
+function applyDarkMode() {
+  document.body.classList.toggle('dark-mode', darkMode);
+  const btn = document.getElementById('darkModeToggle');
+  if (btn) btn.textContent = darkMode ? '☀️ Light' : '🌙 Dark';
+}
+function wireDarkToggle() {
+  const btn = document.getElementById('darkModeToggle');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    darkMode = !darkMode;
+    document.body.classList.toggle('dark-mode', darkMode);
+    btn.textContent = darkMode ? '☀️ Light' : '🌙 Dark';
+    localStorage.setItem('fk_darkmode', JSON.stringify(darkMode));
+  });
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cartCount');
+  if (!badge) return;
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  badge.textContent   = total;
+  badge.style.display = total > 0 ? 'flex' : 'none';
+}
+
+/* ── Filter tabs ── */
+function filterOrders(status, btn) {
+  activeFilter = status;
+  document.querySelectorAll('.order-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderOrders();
+}
+
+/* ── Render orders ── */
+function renderOrders() {
+  const list     = document.getElementById('ordersList');
+  const countEl  = document.getElementById('orderCountLabel');
+  const query    = (document.getElementById('orderSearchInput')?.value || '').trim().toLowerCase();
+
+  let filtered = [...orders];
+  if (activeFilter !== 'all') filtered = filtered.filter(o => o.status === activeFilter);
+  if (query) filtered = filtered.filter(o =>
+    o.id.toLowerCase().includes(query) ||
+    o.items.some(i => i.name.toLowerCase().includes(query))
+  );
+
+  if (countEl) countEl.textContent = `${filtered.length} order${filtered.length !== 1 ? 's' : ''}`;
+
+  if (!list) return;
+
+  if (filtered.length === 0) {
+    list.innerHTML = `
+      <div class="empty-orders">
+        <span class="empty-orders-icon">📦</span>
+        <h2>No orders found!</h2>
+        <p>${activeFilter !== 'all' ? 'No ' + activeFilter + ' orders.' : 'You have not placed any orders yet.'}</p>
+        <a href="index.html" class="btn-start-shopping">Start Shopping</a>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(order => orderCard(order)).join('');
+}
+
+/* ── Build order card HTML ── */
+function orderCard(order) {
+  const statusMap = {
+    delivered:  { cls: 'status-delivered',  icon: '✅', label: 'Delivered'  },
+    shipped:    { cls: 'status-shipped',     icon: '🚚', label: 'Shipped'    },
+    processing: { cls: 'status-processing', icon: '⏳', label: 'Processing' },
+    cancelled:  { cls: 'status-cancelled',  icon: '❌', label: 'Cancelled'  },
+    returned:   { cls: 'status-returned',   icon: '↩️', label: 'Returned'   },
+  };
+  const st = statusMap[order.status] || statusMap.processing;
+
+  /* Items HTML */
+  const itemsHTML = order.items.map(item => `
+    <div class="order-item">
+      <img class="order-item-img" src="${item.img}" alt="${item.name}"
+           onerror="this.src='https://placehold.co/80x80/e8f0fe/2874F0?text=P';this.onerror=null;"
+           onclick="window.location.href='product.html?id=${item.id}'" style="cursor:pointer;">
+      <div class="order-item-info">
+        <p class="order-item-name" onclick="window.location.href='product.html?id=${item.id}'"
+           style="cursor:pointer;">${item.name}</p>
+        <p class="order-item-brand">Brand: ${item.brand}</p>
+        <p class="order-item-price">₹${item.price.toLocaleString('en-IN')}</p>
+        <p class="order-item-qty">Qty: ${item.qty}</p>
+      </div>
+    </div>`).join('');
+
+  /* Tracking timeline */
+  const timelineHTML = order.trackingSteps.map((step, i) => {
+    const isDone   = i <= order.currentStep;
+    const isActive = i === order.currentStep;
+    const isLast   = i === order.trackingSteps.length - 1;
+    return `
+      <div class="tl-step">
+        ${!isLast ? `<div class="tl-line ${isDone ? 'done' : ''}"></div>` : ''}
+        <div class="tl-dot ${isActive ? 'active' : isDone ? 'done' : ''}">
+          ${isDone ? '✓' : i + 1}
+        </div>
+        <span class="tl-label ${isActive ? 'active' : isDone ? 'done' : ''}">${step}</span>
+      </div>`;
+  }).join('');
+
+  /* Footer actions */
+  let footHTML = '';
+  if (order.status === 'delivered') {
+    footHTML = `
+      <button class="btn-order-action btn-reorder"  onclick="reorder('${order.id}')">🔄 Reorder</button>
+      <button class="btn-order-action btn-review"   onclick="showToast('📝 Review form coming soon!')">⭐ Write Review</button>
+      <button class="btn-order-action btn-return"   onclick="showToast('↩️ Return request submitted!')">↩ Return</button>
+      <span class="invoice-link" onclick="showToast('📄 Invoice download coming soon!')">📄 Download Invoice</span>`;
+  } else if (order.status === 'shipped') {
+    footHTML = `
+      <button class="btn-order-action btn-track"  onclick="showToast('🚚 Tracking: In transit to your city')">🗺 Track Order</button>
+      <span class="invoice-link" onclick="showToast('📄 Invoice download coming soon!')">📄 Download Invoice</span>`;
+  } else if (order.status === 'processing') {
+    footHTML = `
+      <button class="btn-order-action btn-cancel" onclick="cancelOrder('${order.id}')">❌ Cancel Order</button>
+      <button class="btn-order-action btn-track"  onclick="showToast('⏳ Your order is being packed')">🗺 Track Order</button>`;
+  } else if (order.status === 'cancelled') {
+    footHTML = `
+      <button class="btn-order-action btn-reorder" onclick="reorder('${order.id}')">🔄 Reorder</button>
+      <span style="font-size:.8rem; color:#878787; margin-left:.5rem;">Refund processed within 5-7 business days</span>`;
+  } else if (order.status === 'returned') {
+    footHTML = `
+      <span style="font-size:.8rem; color:#7b1fa2; font-weight:600;">✅ Refund of ₹${order.total.toLocaleString('en-IN')} has been processed</span>`;
+  }
+
+  return `
+  <div class="order-card" id="order-${order.id}">
+    <div class="order-card-head">
+      <div>
+        <p class="order-id">Order ID: <strong>${order.id}</strong></p>
+        <p class="order-date">Placed on: ${order.date} &nbsp;|&nbsp; Delivered to: ${order.address}</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:.75rem; flex-wrap:wrap;">
+        <span class="status-badge ${st.cls}">${st.icon} ${st.label}</span>
+        <span class="order-total">₹${order.total.toLocaleString('en-IN')}</span>
+      </div>
+    </div>
+
+    <div class="order-items">${itemsHTML}</div>
+
+    <div class="order-tracking">
+      <p class="tracking-title">Order Tracking</p>
+      <div class="timeline">${timelineHTML}</div>
+    </div>
+
+    <div class="order-card-foot">${footHTML}</div>
+  </div>`;
+}
+
+/* ── Reorder: add all items back to cart ── */
+function reorder(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  if (!order) return;
+  order.items.forEach(item => {
+    const existing = cart.find(c => c.id === item.id);
+    if (existing) { existing.qty += item.qty; }
+    else { cart.push({ ...item }); }
+  });
+  localStorage.setItem('fk_cart', JSON.stringify(cart));
+  updateCartBadge();
+  showToast(`🛒 ${order.items.length} item(s) added to cart!`);
+  setTimeout(() => window.location.href = 'cart.html', 1200);
+}
+
+/* ── Cancel order ── */
+function cancelOrder(orderId) {
+  if (!confirm('Are you sure you want to cancel this order?')) return;
+  const order = orders.find(o => o.id === orderId);
+  if (!order) return;
+  order.status = 'cancelled';
+  order.trackingSteps = ['Ordered', 'Cancelled'];
+  order.currentStep   = 1;
+  localStorage.setItem('fk_orders', JSON.stringify(orders));
+  renderOrders();
+  showToast('❌ Order cancelled. Refund will be processed in 5-7 business days.');
+}
+
+/* ── Toast ── */
+function showToast(msg) {
+  let c = document.getElementById('toastContainer');
+  if (!c) { c = document.createElement('div'); c.id='toastContainer'; c.className='toast-container'; document.body.appendChild(c); }
+  const t = document.createElement('div');
+  t.className='toast'; t.innerHTML=msg; c.appendChild(t);
+  requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 3000);
+}
+</script>
+</body>
+</html>

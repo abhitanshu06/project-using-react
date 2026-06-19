@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2874F0">
+  <title>Product Detail — Flipkart Clone</title>
+  <link rel="stylesheet" href="flipkart.css">
+  <link rel="stylesheet" href="ai_features.css">
+  <style>
+    /* ── Product Detail Page Styles ── */
+    .pd-page { max-width: 1100px; margin: 1.25rem auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1rem; }
+
+    /* Main product card */
+    .pd-main {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.1);
+      display: flex;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    /* Left: image gallery */
+    .pd-gallery {
+      width: 380px;
+      flex-shrink: 0;
+      padding: 1.5rem;
+      border-right: 1px solid #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: sticky;
+      top: 70px;
+      align-self: flex-start;
+    }
+    .pd-main-img {
+      width: 280px;
+      height: 280px;
+      object-fit: contain;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background: #fafafa;
+      padding: .5rem;
+      transition: transform .3s;
+    }
+    .pd-main-img:hover { transform: scale(1.04); }
+
+    /* Thumbnails */
+    .pd-thumbs { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; justify-content: center; }
+    .pd-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #fafafa;
+      padding: 3px;
+      transition: border-color .2s;
+    }
+    .pd-thumb:hover, .pd-thumb.active { border-color: #2874F0; }
+
+    /* Gallery action buttons */
+    .gallery-actions { display: flex; gap: .75rem; margin-top: 1.25rem; width: 100%; }
+    .btn-gallery-cart {
+      flex: 1;
+      background: #FF9F00;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 13px;
+      font-size: .9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-gallery-cart:hover { background: #e58f00; }
+    .btn-gallery-buy {
+      flex: 1;
+      background: #FB641B;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 13px;
+      font-size: .9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-gallery-buy:hover { background: #e55a17; }
+
+    /* Right: product details */
+    .pd-details { flex: 1; padding: 1.5rem; min-width: 0; }
+    .pd-category-badge {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #2874F0;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: .6rem;
+    }
+    .pd-name  { font-size: 1.25rem; font-weight: 600; color: #212121; margin: 0 0 .5rem; line-height: 1.4; }
+    .pd-brand { font-size: .85rem; color: #878787; margin: 0 0 .75rem; }
+
+    /* Rating row */
+    .pd-rating-row {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .pd-rating-badge {
+      background: #388E3C;
+      color: #fff;
+      font-size: .82rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .pd-rating-count { color: #878787; font-size: .82rem; }
+    .pd-rating-divider { color: #e0e0e0; }
+
+    /* Price block */
+    .pd-price-block { border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0; padding: 1rem 0; margin: 1rem 0; }
+    .pd-price     { font-size: 1.7rem; font-weight: 700; color: #212121; }
+    .pd-mrp       { font-size: .95rem; color: #878787; text-decoration: line-through; margin-left: .5rem; }
+    .pd-discount  { font-size: .95rem; color: #388E3C; font-weight: 600; margin-left: .5rem; }
+    .pd-emi       { font-size: .82rem; color: #878787; margin-top: .4rem; }
+    .pd-emi strong { color: #2874F0; }
+
+    /* Offers */
+    .pd-offers { margin: .75rem 0; }
+    .pd-offers h4 { font-size: .88rem; font-weight: 700; color: #212121; margin: 0 0 .5rem; }
+    .offer-item { display: flex; align-items: flex-start; gap: .5rem; font-size: .82rem; color: #212121; margin-bottom: .4rem; }
+    .offer-tag  { background: #e8f5e9; color: #388E3C; font-size: .7rem; font-weight: 700; padding: 2px 6px; border-radius: 3px; white-space: nowrap; flex-shrink: 0; }
+
+    /* Delivery info */
+    .pd-delivery { margin: 1rem 0; }
+    .pd-delivery h4 { font-size: .88rem; font-weight: 700; color: #212121; margin: 0 0 .5rem; }
+    .delivery-row { display: flex; align-items: flex-start; gap: .75rem; font-size: .85rem; margin-bottom: .4rem; }
+    .delivery-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .delivery-text { color: #212121; }
+    .delivery-text small { color: #878787; display: block; font-size: .75rem; }
+
+    /* Specifications */
+    .pd-specs { margin: 1rem 0; }
+    .pd-specs h4 { font-size: .88rem; font-weight: 700; color: #212121; margin: 0 0 .6rem; }
+    .spec-table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+    .spec-table tr:nth-child(even) td { background: #f9f9f9; }
+    .spec-table td { padding: .45rem .6rem; border: 1px solid #e0e0e0; vertical-align: top; }
+    .spec-table td:first-child { color: #878787; width: 40%; font-weight: 500; }
+    .spec-table td:last-child  { color: #212121; font-weight: 400; }
+
+    /* Wishlist heart on detail */
+    .pd-wish-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #fff;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all .2s;
+      box-shadow: 0 1px 4px rgba(0,0,0,.1);
+    }
+    .pd-wish-btn:hover, .pd-wish-btn.active { border-color: #ff6161; background: #fff5f5; }
+
+    /* Reviews section */
+    .pd-reviews {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      padding: 1.5rem;
+    }
+    .pd-reviews h2 { font-size: 1.1rem; font-weight: 700; color: #212121; margin: 0 0 1rem; border-bottom: 2px solid #2874F0; padding-bottom: .6rem; }
+    .review-summary { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .review-big-num { font-size: 3rem; font-weight: 700; color: #388E3C; line-height: 1; }
+    .review-stars-big { font-size: 1.1rem; margin: .2rem 0; }
+    .review-total { font-size: .8rem; color: #878787; }
+    .review-bars { flex: 1; min-width: 200px; }
+    .bar-row { display: flex; align-items: center; gap: .5rem; margin-bottom: .3rem; font-size: .78rem; }
+    .bar-label { color: #878787; width: 40px; text-align: right; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden; }
+    .bar-fill  { height: 100%; background: #388E3C; border-radius: 3px; }
+    .bar-count { color: #878787; width: 30px; flex-shrink: 0; }
+
+    /* Individual reviews */
+    .review-list { display: flex; flex-direction: column; gap: .9rem; }
+    .review-item { border: 1px solid #e0e0e0; border-radius: 8px; padding: 1rem; }
+    .review-header { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; flex-wrap: wrap; }
+    .review-rating-badge { background: #388E3C; color: #fff; font-size: .72rem; font-weight: 700; padding: 2px 7px; border-radius: 3px; }
+    .review-rating-badge.low { background: #FF6161; }
+    .review-rating-badge.mid { background: #FF9F00; }
+    .review-title { font-size: .88rem; font-weight: 600; color: #212121; }
+    .review-body  { font-size: .83rem; color: #212121; margin: .3rem 0 .5rem; line-height: 1.5; }
+    .review-meta  { font-size: .75rem; color: #878787; }
+    .verified-badge { color: #388E3C; font-weight: 600; }
+
+    /* Similar products */
+    .pd-similar {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      padding: 1.5rem;
+    }
+    .pd-similar h2 { font-size: 1.1rem; font-weight: 700; color: #212121; margin: 0 0 1rem; border-bottom: 2px solid #2874F0; padding-bottom: .6rem; }
+
+    /* Dark mode */
+    body.dark-mode .pd-main, body.dark-mode .pd-reviews,
+    body.dark-mode .pd-similar { background: #1e1e1e !important; }
+    body.dark-mode .pd-name, body.dark-mode .pd-price,
+    body.dark-mode .pd-category-badge, body.dark-mode h2,
+    body.dark-mode h4, body.dark-mode .delivery-text,
+    body.dark-mode .review-title, body.dark-mode .review-body { color: #e0e0e0 !important; }
+    body.dark-mode .pd-gallery { border-color: #333 !important; }
+    body.dark-mode .pd-main-img, body.dark-mode .pd-thumb { background: #2a2a2a !important; border-color: #444 !important; }
+    body.dark-mode .spec-table td { border-color: #333 !important; color: #ccc !important; }
+    body.dark-mode .spec-table tr:nth-child(even) td { background: #2a2a2a !important; }
+    body.dark-mode .review-item { background: #2a2a2a !important; border-color: #333 !important; }
+    body.dark-mode .pd-price-block { border-color: #333 !important; }
+
+    @media (max-width: 768px) {
+      .pd-main { flex-direction: column; }
+      .pd-gallery { width: 100%; position: static; border-right: none; border-bottom: 1px solid #f0f0f0; }
+      .pd-main-img { width: 220px; height: 220px; }
+      .review-summary { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<header>
+  <div class="head">
+    <div class="logo">
+      <a href="index.html"><img src="logo.png" title="Flipkart" alt="Flipkart Logo"></a>
+    </div>
+    <div class="search">
+      <button class="search-button" type="button" onclick="window.location.href='index.html'">
+        <img src="image.png" title="Search" alt="Search">
+      </button>
+      <input type="text" placeholder="Search for Products, Brands and More"
+             onkeydown="if(event.key==='Enter') window.location.href='index.html'">
+    </div>
+    <div class="right">
+      <div class="cart" title="Cart">
+        <a href="cart.html" style="position:relative;">
+          <img src="https://static-assets-web.flixcart.com/batman-returns/batman-returns/p/images/header_cart-eed150.svg" alt="Cart">
+          <span>Cart</span>
+          <span id="cartCount" class="cart-badge">0</span>
+        </a>
+      </div>
+      <div class="seller">
+        <a href="wishlist.html">
+          <img src="https://static-assets-web.flixcart.com/batman-returns/batman-returns/p/images/header_cart-eed150.svg" alt="Wishlist">
+          <span>Wishlist</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── BREADCRUMB ── -->
+<nav style="background:#f1f2f4; padding:.5rem 1rem; font-size:.82rem; color:#878787;">
+  <a href="index.html" style="color:#2874F0; text-decoration:none;">Home</a>
+  &nbsp;›&nbsp; <span id="bcCategory">Category</span>
+  &nbsp;›&nbsp; <span id="bcName">Product</span>
+</nav>
+
+<!-- ── MAIN ── -->
+<div class="pd-page">
+
+  <!-- Product main section -->
+  <div class="pd-main" style="position:relative;">
+
+    <!-- Wishlist heart -->
+    <button class="pd-wish-btn" id="wishBtn" title="Add to Wishlist" onclick="toggleWish()">🤍</button>
+
+    <!-- Gallery -->
+    <div class="pd-gallery">
+      <img id="mainImg" class="pd-main-img" src="" alt="Product Image"
+           onerror="this.src='https://placehold.co/280x280/e8f0fe/2874F0?text=Product';this.onerror=null;">
+      <div class="pd-thumbs" id="thumbsRow"></div>
+      <div class="gallery-actions">
+        <button class="btn-gallery-cart" onclick="addToCartPD()">🛒 Add to Cart</button>
+        <button class="btn-gallery-buy"  onclick="buyNowPD()">⚡ Buy Now</button>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="pd-details">
+      <span class="pd-category-badge" id="pdCategory">-</span>
+      <h1 class="pd-name"   id="pdName">Loading…</h1>
+      <p  class="pd-brand"  id="pdBrand"></p>
+
+      <!-- Rating -->
+      <div class="pd-rating-row">
+        <span class="pd-rating-badge" id="pdRatingBadge">⭐ 0</span>
+        <span class="pd-rating-count" id="pdRatingCount">0 ratings</span>
+        <span class="pd-rating-divider">|</span>
+        <span class="pd-rating-count" id="pdReviewCount">0 reviews</span>
+      </div>
+
+      <!-- Price -->
+      <div class="pd-price-block">
+        <div>
+          <span class="pd-price"    id="pdPrice">₹0</span>
+          <span class="pd-mrp"      id="pdMrp"></span>
+          <span class="pd-discount" id="pdDiscount"></span>
+        </div>
+        <p class="pd-emi" id="pdEmi"></p>
+      </div>
+
+      <!-- Offers -->
+      <div class="pd-offers">
+        <h4>Available Offers</h4>
+        <div class="offer-item"><span class="offer-tag">Bank Offer</span> 10% off on SBI Credit Cards. Min. ₹3000. T&amp;C</div>
+        <div class="offer-item"><span class="offer-tag">Bank Offer</span> 5% Cashback on Flipkart Axis Bank Card</div>
+        <div class="offer-item"><span class="offer-tag">Special Price</span> Get extra 5% off (price inclusive of cashback/coupon)</div>
+        <div class="offer-item"><span class="offer-tag">Partner Offer</span> <strong>SAVE10</strong> — Flat 10% off on checkout</div>
+      </div>
+
+      <!-- Delivery -->
+      <div class="pd-delivery">
+        <h4>Delivery</h4>
+        <div class="delivery-row">
+          <span class="delivery-icon">📍</span>
+          <div class="delivery-text">
+            Deliver to <strong>Delhi — 110001</strong>
+            <small>Change delivery location</small>
+          </div>
+        </div>
+        <div class="delivery-row">
+          <span class="delivery-icon">🚚</span>
+          <div class="delivery-text">
+            <strong style="color:#388E3C;">Free Delivery</strong>
+            <small>Expected by Tomorrow</small>
+          </div>
+        </div>
+        <div class="delivery-row">
+          <span class="delivery-icon">🔄</span>
+          <div class="delivery-text">
+            7 Days Replacement Policy
+            <small>Easy returns at your doorstep</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Highlights / Specs -->
+      <div class="pd-specs">
+        <h4>Highlights</h4>
+        <table class="spec-table" id="specTable">
+          <tr><td>Brand</td><td id="specBrand">-</td></tr>
+          <tr><td>Category</td><td id="specCat">-</td></tr>
+          <tr><td>Rating</td><td id="specRating">-</td></tr>
+          <tr><td>Popularity</td><td id="specPop">-</td></tr>
+          <tr><td>In The Box</td><td>1 Unit, User Manual, Warranty Card</td></tr>
+          <tr><td>Warranty</td><td>1 Year Manufacturer Warranty</td></tr>
+          <tr><td>Country of Origin</td><td>India / Imported</td></tr>
+          <tr><td>Seller</td><td>RetailNet <span style="color:#388E3C; font-size:.8rem;">⭐ 4.5</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews section -->
+  <div class="pd-reviews">
+    <h2>⭐ Ratings & Reviews</h2>
+    <div class="review-summary">
+      <div>
+        <div class="review-big-num" id="reviewBigNum">4.0</div>
+        <div class="review-stars-big" id="reviewStarsBig">⭐⭐⭐⭐</div>
+        <div class="review-total" id="reviewTotal">1,234 ratings</div>
+      </div>
+      <div class="review-bars" id="reviewBars">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+    <div class="review-list" id="reviewList">
+      <!-- Generated by JS -->
+    </div>
+  </div>
+
+  <!-- Similar products -->
+  <div class="pd-similar">
+    <h2>🧠 Similar Products <span class="ai-badge">AI Powered</span></h2>
+    <div class="product-grid" id="similarGrid"></div>
+  </div>
+
+</div>
+
+<!-- Dark mode toggle -->
+<button id="darkModeToggle" class="dark-toggle-btn"
+  style="position:fixed; top:70px; right:16px; z-index:999;">🌙 Dark</button>
+
+<!-- Toast -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+/* ============================================================
+   PRODUCT DETAIL PAGE SCRIPT
+   ============================================================ */
+
+const PRODUCTS = [
+  { id:1,  name:"Samsung Galaxy S24",          category:"mobiles",     price:74999,  rating:4.5, popularity:95, brand:"Samsung",   img:"https://images.samsung.com/is/image/samsung/p6pim/levant/2401/gallery/levant-galaxy-s24-s921-sm-s921bzadeub-thumb-539197696?$650_519_PNG$" },
+  { id:2,  name:"Redmi Note 13 Pro",            category:"mobiles",     price:24999,  rating:4.3, popularity:88, brand:"Xiaomi",    img:"https://i01.appmifile.com/v1/MI_18455B3E4DA706226CF7535A58E875F0/pms_1697793545.png" },
+  { id:3,  name:"iPhone 15",                    category:"mobiles",     price:79999,  rating:4.7, popularity:97, brand:"Apple",     img:"https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-finish-select-202309-6-1inch-pink?wid=300&hei=300&fmt=jpeg&qlt=95" },
+  { id:4,  name:"OnePlus 12",                   category:"mobiles",     price:64999,  rating:4.4, popularity:82, brand:"OnePlus",   img:"https://image01.oneplus.net/ebp/202401/02/1-m00-52-f6-rb8bwwwlv2saanksaabukqxwtu0869.png" },
+  { id:5,  name:"Realme Narzo 70",              category:"mobiles",     price:13999,  rating:4.1, popularity:70, brand:"Realme",    img:"https://image.realme.com/upload/20240326/1711453896_fd57dc76d41cde40.png" },
+  { id:6,  name:"HP Pavilion 15",               category:"laptops",     price:54999,  rating:4.2, popularity:80, brand:"HP",        img:"https://ssl-product-images.www8-hp.com/digmedialib/prodimg/knowledgebase/c08581205.png" },
+  { id:7,  name:"Dell Inspiron 15",             category:"laptops",     price:61999,  rating:4.3, popularity:78, brand:"Dell",      img:"https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/inspiron-notebooks/inspiron-15-3520/media-gallery/black/notebook-inspiron-15-3520-black-gallery-2.psd?fmt=jpg&wid=300&hei=300" },
+  { id:8,  name:"MacBook Air M2",               category:"laptops",     price:114900, rating:4.8, popularity:96, brand:"Apple",     img:"https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/macbook-air-midnight-config-20220606?wid=300&hei=300&fmt=jpeg&qlt=90" },
+  { id:9,  name:"Lenovo IdeaPad 3",             category:"laptops",     price:38999,  rating:4.0, popularity:72, brand:"Lenovo",    img:"https://p3-ofp.static.pub//fes/cms/2022/09/23/0il2wg7p2x5qkwm5q8uqzg4vspyvv0399534.png" },
+  { id:10, name:"Asus VivoBook 16",             category:"laptops",     price:49999,  rating:4.1, popularity:75, brand:"Asus",      img:"https://dlcdnwebimgs.asus.com/gain/A3A43F6D-E3FD-4537-B6B1-5B9D4C40E544/w300" },
+  { id:11, name:"boAt Rockerz 450",             category:"electronics", price:1499,   rating:4.2, popularity:91, brand:"boAt",      img:"https://www.boat-lifestyle.com/cdn/shop/products/Rockerz450R-ActiveBlack_1_1024x1024.jpg?v=1647854183" },
+  { id:12, name:"Sony WH-1000XM5",              category:"electronics", price:24990,  rating:4.7, popularity:85, brand:"Sony",      img:"https://www.sony.co.in/image/5d02da5df552836db8bb2153e1be3c2c?fmt=png-alpha&wid=300" },
+  { id:13, name:"JBL Flip 6 Speaker",           category:"electronics", price:8999,   rating:4.5, popularity:88, brand:"JBL",       img:"https://in.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw4484db63/JBL_FLIP6_Product%20Image_Hero_Black.png?sw=300&sh=300&sm=fit" },
+  { id:14, name:"Fastrack Reflex Beat",         category:"electronics", price:2499,   rating:4.0, popularity:78, brand:"Fastrack",  img:"https://www.fastrack.in/dw/image/v2/BCWJ_PRD/on/demandware.static/-/Sites-titan-master/default/dw89f2b47e/images/Fastrack/Catalog/90111PP04_2.jpg?sw=300" },
+  { id:15, name:"Fire-Boltt Phoenix Ultra",     category:"electronics", price:1299,   rating:3.8, popularity:67, brand:"Fire-Boltt",img:"https://m.media-amazon.com/images/I/61jMTjJCCDL._SX300_SY300_QL70_FMwebp_.jpg" },
+  { id:16, name:'Samsung 43" Crystal 4K',       category:"tvs",         price:36999,  rating:4.4, popularity:84, brand:"Samsung",   img:"https://images.samsung.com/is/image/samsung/p6pim/in/ua43bue8asrxtw/gallery/in-crystal-uhd-bu8000-ua43bue8asrxtw-531649727?$650_519_PNG$" },
+  { id:17, name:'Mi TV 5X 32"',                 category:"tvs",         price:13999,  rating:4.1, popularity:75, brand:"Xiaomi",    img:"https://i01.appmifile.com/v1/MI_18455B3E4DA706226CF7535A58E875F0/pms_1617089284.png" },
+  { id:18, name:'LG 55" OLED C3',               category:"tvs",         price:149999, rating:4.8, popularity:90, brand:"LG",        img:"https://www.lg.com/in/images/tvs/md08003659/gallery/D-01.jpg" },
+  { id:19, name:"Roadster Men's T-Shirt",       category:"fashion",     price:499,    rating:4.0, popularity:82, brand:"Roadster",  img:"https://assets.myntassets.com/h_420,q_90,w_294/v1/assets/images/2024/OCTOBER/24/5WKj9Hvt_09dbcde5327748bfbd71ea1afa3d8c0e.jpg" },
+  { id:20, name:"Nike Air Max 270",             category:"fashion",     price:9999,   rating:4.5, popularity:89, brand:"Nike",      img:"https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/awjogtnt54s1gxhzq40o/air-max-270-shoes-2V5C4p.png" },
+  { id:21, name:"Levi's 511 Slim Jeans",        category:"fashion",     price:2799,   rating:4.3, popularity:86, brand:"Levi's",    img:"https://lsco.scene7.com/is/image/lsco/045112406-front-pdp?fmt=jpeg&qlt=70&resMode=bisharp&fit=crop,0&op_usm=0.6,0.6,8&wid=300&hei=300" },
+  { id:22, name:"Prestige Electric Kettle",     category:"home",        price:799,    rating:4.1, popularity:73, brand:"Prestige",  img:"https://www.prestige.in/cdn/shop/products/PKOSS_1.8-LTR_Electric_Kettle_1800W_Steel_50738_prestige_india_1.jpg?v=1696919906&width=300" },
+  { id:23, name:"Bajaj Mixer Grinder 750W",     category:"home",        price:1699,   rating:4.2, popularity:76, brand:"Bajaj",     img:"https://www.bajajelectricals.com/media/catalog/product/cache/11abd6e7bc28af2d54f59571e6b8c3fd/g/x/gx8_mixer_grinder.jpg" },
+  { id:24, name:"Orient Wall Clock",            category:"home",        price:449,    rating:3.9, popularity:61, brand:"Orient",    img:"https://m.media-amazon.com/images/I/61CMwLSxreL._SX300_SY300_QL70_FMwebp_.jpg" },
+  { id:25, name:"Lakme Absolute Face Wash",     category:"beauty",      price:149,    rating:4.2, popularity:79, brand:"Lakme",     img:"https://www.lakmeindia.com/cdn/shop/products/Lakme9toFiveMoistureAloeVeraFaceWash100g_1.jpg?v=1677133484&width=300" },
+  { id:26, name:"Maybelline SuperStay Lipstick",category:"beauty",      price:399,    rating:4.4, popularity:83, brand:"Maybelline",img:"https://media.nykaa.com/media/catalog/product/cache/9cc645c4a9b76d60e39bc08d2eba90a8/m/a/maybelline-color-sensational-creamy-matte-lipstick.jpg" },
+  { id:27, name:"Wakefit Orthopaedic Mattress", category:"furniture",   price:8999,   rating:4.5, popularity:80, brand:"Wakefit",   img:"https://www.wakefit.co/cdn/shop/products/orthopedic-memory-foam-mattress.jpg?v=1690539609&width=300" },
+  { id:28, name:"Nilkamal 3-Seater Sofa",       category:"furniture",   price:14999,  rating:4.2, popularity:68, brand:"Nilkamal",  img:"https://www.nilkamalfurniture.com/media/catalog/product/cache/7a5bb88b2c77ef0c16753c50e67a9291/n/i/nilkamal_trinity_3_seater_sofa.jpg" },
+];
+
+/* ── State ── */
+let cart     = JSON.parse(localStorage.getItem('fk_cart'))     || [];
+let wishlist = JSON.parse(localStorage.getItem('fk_wishlist')) || [];
+let darkMode = JSON.parse(localStorage.getItem('fk_darkmode')) || false;
+let currentProduct = null;
+
+/* ── Fake review data ── */
+const REVIEW_TEMPLATES = [
+  { name:"Rahul S.", rating:5, title:"Excellent product! Highly recommend",  body:"Bought this a month ago and absolutely love it. The quality is top-notch and it works exactly as described. Great value for money!", verified:true,  date:"12 Jun 2025" },
+  { name:"Priya M.", rating:4, title:"Good product, minor issues",            body:"Overall a very good product. Delivery was fast. The build quality is good. Docking one star for packaging that could be improved.",      verified:true,  date:"5 May 2025" },
+  { name:"Amit K.",  rating:5, title:"Best purchase on Flipkart",             body:"Amazing! Works perfectly. Customer support was also helpful when I had a query. Would definitely recommend to friends and family.",        verified:false, date:"28 Apr 2025" },
+  { name:"Sneha R.", rating:3, title:"Average, expected more for the price",  body:"The product is okay but I expected better quality at this price point. Delivery was on time though. Might consider returning.",         verified:true,  date:"15 Apr 2025" },
+  { name:"Vikram P.",rating:5, title:"Outstanding quality and fast delivery", body:"Super impressed! This is exactly what I was looking for. The product matches the description perfectly. Very happy with my purchase.",  verified:true,  date:"2 Apr 2025"  },
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyDarkMode();
+  wireDarkToggle();
+
+  /* Get product ID from URL query string */
+  const params = new URLSearchParams(window.location.search);
+  const id     = parseInt(params.get('id'), 10) || 1;
+  const product = PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
+  currentProduct = product;
+
+  loadProduct(product);
+  updateCartBadge();
+
+  /* Track this view in localStorage */
+  let recent = JSON.parse(localStorage.getItem('fk_recent')) || [];
+  recent = recent.filter(r => r.id !== product.id);
+  recent.unshift(product);
+  if (recent.length > 8) recent.pop();
+  localStorage.setItem('fk_recent', JSON.stringify(recent));
+});
+
+/* ── Load product into DOM ── */
+function loadProduct(p) {
+  /* Breadcrumb */
+  const bcCat  = document.getElementById('bcCategory');
+  const bcName = document.getElementById('bcName');
+  if (bcCat)  bcCat.textContent  = p.category.charAt(0).toUpperCase() + p.category.slice(1);
+  if (bcName) bcName.textContent = p.name;
+
+  /* Page title */
+  document.title = `${p.name} — Flipkart Clone`;
+
+  /* Main image */
+  const mainImg = document.getElementById('mainImg');
+  if (mainImg) { mainImg.src = p.img; mainImg.alt = p.name; }
+
+  /* Thumbnails (use same image 4 times for demo) */
+  const thumbsRow = document.getElementById('thumbsRow');
+  if (thumbsRow) {
+    thumbsRow.innerHTML = [p.img, p.img, p.img, p.img].map((src, i) => `
+      <img class="pd-thumb ${i === 0 ? 'active' : ''}" src="${src}" alt="View ${i+1}"
+           onerror="this.src='https://placehold.co/56x56/e8f0fe/2874F0?text=P';this.onerror=null;"
+           onclick="switchImg('${src}', this)">`).join('');
+  }
+
+  /* Details */
+  setText('pdCategory', p.category.toUpperCase());
+  setText('pdName',     p.name);
+  setText('pdBrand',    `Brand: ${p.brand} | Visit the ${p.brand} Store`);
+
+  /* Rating */
+  const ratBadge = document.getElementById('pdRatingBadge');
+  if (ratBadge) {
+    ratBadge.textContent = `⭐ ${p.rating}`;
+    ratBadge.style.background = p.rating >= 4 ? '#388E3C' : p.rating >= 3 ? '#FF9F00' : '#FF6161';
+  }
+  const ratingCount = Math.floor(p.popularity * 150);
+  setText('pdRatingCount', `${ratingCount.toLocaleString('en-IN')} ratings`);
+  setText('pdReviewCount', `${Math.floor(ratingCount * 0.35).toLocaleString('en-IN')} reviews`);
+
+  /* Price */
+  const mrp     = Math.round(p.price * 1.18);
+  const offPct  = Math.round(((mrp - p.price) / mrp) * 100);
+  const emiAmt  = Math.round(p.price / 12);
+  setText('pdPrice',    `₹${p.price.toLocaleString('en-IN')}`);
+  setText('pdMrp',      `₹${mrp.toLocaleString('en-IN')}`);
+  setText('pdDiscount', `${offPct}% off`);
+  setText('pdEmi',      `No Cost EMI from ₹${emiAmt.toLocaleString('en-IN')}/month. <strong>View Plans</strong>`);
+  document.getElementById('pdEmi').innerHTML = `No Cost EMI from <strong style="color:#2874F0">₹${emiAmt.toLocaleString('en-IN')}/month</strong>`;
+
+  /* Specs */
+  setText('specBrand',  p.brand);
+  setText('specCat',    p.category.charAt(0).toUpperCase() + p.category.slice(1));
+  setText('specRating', `${p.rating} / 5 ⭐`);
+  setText('specPop',    `${p.popularity}% popularity score`);
+
+  /* Wishlist button state */
+  const wishBtn = document.getElementById('wishBtn');
+  if (wishBtn) {
+    const inWish = wishlist.some(w => w.id === p.id);
+    wishBtn.textContent = inWish ? '❤️' : '🤍';
+    wishBtn.classList.toggle('active', inWish);
+    wishBtn.title = inWish ? 'Remove from Wishlist' : 'Add to Wishlist';
+  }
+
+  /* Reviews */
+  renderReviews(p);
+
+  /* Similar products (AI recommendation) */
+  renderSimilar(p);
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+/* ── Switch thumbnail ── */
+function switchImg(src, thumb) {
+  const mainImg = document.getElementById('mainImg');
+  if (mainImg) mainImg.src = src;
+  document.querySelectorAll('.pd-thumb').forEach(t => t.classList.remove('active'));
+  if (thumb) thumb.classList.add('active');
+}
+
+/* ── Wishlist toggle ── */
+function toggleWish() {
+  const p = currentProduct;
+  if (!p) return;
+  const idx = wishlist.findIndex(w => w.id === p.id);
+  const btn = document.getElementById('wishBtn');
+  if (idx === -1) {
+    wishlist.push(p);
+    if (btn) { btn.textContent = '❤️'; btn.classList.add('active'); }
+    showToast(`❤️ "${p.name}" added to Wishlist!`);
+  } else {
+    wishlist.splice(idx, 1);
+    if (btn) { btn.textContent = '🤍'; btn.classList.remove('active'); }
+    showToast(`💔 "${p.name}" removed from Wishlist.`);
+  }
+  localStorage.setItem('fk_wishlist', JSON.stringify(wishlist));
+}
+
+/* ── Add to Cart ── */
+function addToCartPD() {
+  const p = currentProduct;
+  if (!p) return;
+  const existing = cart.find(c => c.id === p.id);
+  if (existing) { existing.qty++; } else { cart.push({ ...p, qty: 1 }); }
+  localStorage.setItem('fk_cart', JSON.stringify(cart));
+  updateCartBadge();
+  showToast(`✅ "${p.name}" added to cart!`);
+}
+
+/* ── Buy Now ── */
+function buyNowPD() {
+  addToCartPD();
+  setTimeout(() => window.location.href = 'cart.html', 400);
+}
+
+/* ── Cart badge ── */
+function updateCartBadge() {
+  const badge = document.getElementById('cartCount');
+  if (!badge) return;
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  badge.textContent   = total;
+  badge.style.display = total > 0 ? 'flex' : 'none';
+}
+
+/* ── Render Reviews ── */
+function renderReviews(p) {
+  /* Rating distribution bars */
+  const barsEl = document.getElementById('reviewBars');
+  const dist   = [
+    { label: '5 ⭐', pct: p.rating >= 4.5 ? 65 : 50 },
+    { label: '4 ⭐', pct: p.rating >= 4   ? 20 : 25 },
+    { label: '3 ⭐', pct: 8  },
+    { label: '2 ⭐', pct: 4  },
+    { label: '1 ⭐', pct: 3  },
+  ];
+  if (barsEl) {
+    barsEl.innerHTML = dist.map(d => `
+      <div class="bar-row">
+        <span class="bar-label">${d.label}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${d.pct}%"></div></div>
+        <span class="bar-count">${d.pct}%</span>
+      </div>`).join('');
+  }
+
+  const bigNum    = document.getElementById('reviewBigNum');
+  const starsBig  = document.getElementById('reviewStarsBig');
+  const reviewTot = document.getElementById('reviewTotal');
+  if (bigNum)    bigNum.textContent   = p.rating;
+  if (starsBig)  starsBig.textContent = '⭐'.repeat(Math.round(p.rating));
+  if (reviewTot) reviewTot.textContent = `${Math.floor(p.popularity * 52).toLocaleString('en-IN')} ratings`;
+
+  /* Review cards */
+  const listEl = document.getElementById('reviewList');
+  if (!listEl) return;
+  listEl.innerHTML = REVIEW_TEMPLATES.map(r => {
+    const badgeCls = r.rating >= 4 ? '' : r.rating === 3 ? 'mid' : 'low';
+    return `
+    <div class="review-item">
+      <div class="review-header">
+        <span class="review-rating-badge ${badgeCls}">⭐ ${r.rating}</span>
+        <span class="review-title">${r.title}</span>
+      </div>
+      <p class="review-body">${r.body}</p>
+      <span class="review-meta">
+        ${r.verified ? '<span class="verified-badge">✔ Verified Purchase</span> &nbsp;·&nbsp;' : ''}
+        ${r.name} &nbsp;·&nbsp; ${r.date}
+      </span>
+    </div>`;
+  }).join('');
+}
+
+/* ── AI: Similar Products ── */
+function renderSimilar(p) {
+  const grid = document.getElementById('similarGrid');
+  if (!grid) return;
+  const similar = PRODUCTS
+    .filter(pr => pr.id !== p.id && (pr.category === p.category || pr.brand === p.brand))
+    .sort((a, b) => b.popularity - a.popularity)
+    .slice(0, 6);
+  grid.innerHTML = similar.map(pr => {
+    const inWish = wishlist.some(w => w.id === pr.id);
+    return `
+    <div class="prod-card" onclick="window.location.href='product.html?id=${pr.id}'" style="cursor:pointer;">
+      <button class="wish-btn ${inWish ? 'wishlisted' : ''}"
+              onclick="event.stopPropagation(); toggleSimilarWish(${pr.id}, this)"
+              title="${inWish ? 'Remove from Wishlist' : 'Add to Wishlist'}">
+        ${inWish ? '❤️' : '🤍'}
+      </button>
+      <img src="${pr.img}" alt="${pr.name}" class="prod-img" loading="lazy"
+           onerror="this.src='https://placehold.co/140x140/e8f0fe/2874F0?text=${encodeURIComponent(pr.name.split(' ')[0])}';this.onerror=null;">
+      <div class="prod-info">
+        <p class="prod-name" title="${pr.name}">${pr.name}</p>
+        <p class="prod-brand">${pr.brand}</p>
+        <p class="prod-price">₹${pr.price.toLocaleString('en-IN')}</p>
+        <p class="prod-rating">${'⭐'.repeat(Math.round(pr.rating))} (${pr.rating})</p>
+      </div>
+      <div class="prod-actions">
+        <button class="btn-cart" onclick="event.stopPropagation(); addSimilarToCart(${pr.id})">🛒 Cart</button>
+        <button class="btn-view" onclick="event.stopPropagation(); window.location.href='product.html?id=${pr.id}'">👁 View</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addSimilarToCart(id) {
+  const p = PRODUCTS.find(pr => pr.id === id);
+  if (!p) return;
+  const existing = cart.find(c => c.id === id);
+  if (existing) { existing.qty++; } else { cart.push({ ...p, qty: 1 }); }
+  localStorage.setItem('fk_cart', JSON.stringify(cart));
+  updateCartBadge();
+  showToast(`✅ "${p.name}" added to cart!`);
+}
+
+function toggleSimilarWish(id, btn) {
+  const p   = PRODUCTS.find(pr => pr.id === id);
+  if (!p) return;
+  const idx = wishlist.findIndex(w => w.id === id);
+  if (idx === -1) {
+    wishlist.push(p);
+    if (btn) { btn.textContent = '❤️'; btn.classList.add('wishlisted'); }
+    showToast(`❤️ "${p.name}" added to Wishlist!`);
+  } else {
+    wishlist.splice(idx, 1);
+    if (btn) { btn.textContent = '🤍'; btn.classList.remove('wishlisted'); }
+    showToast(`💔 Removed from Wishlist.`);
+  }
+  localStorage.setItem('fk_wishlist', JSON.stringify(wishlist));
+}
+
+/* ── Dark mode ── */
+function applyDarkMode() {
+  document.body.classList.toggle('dark-mode', darkMode);
+  const btn = document.getElementById('darkModeToggle');
+  if (btn) btn.textContent = darkMode ? '☀️ Light' : '🌙 Dark';
+}
+
+function wireDarkToggle() {
+  const btn = document.getElementById('darkModeToggle');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    darkMode = !darkMode;
+    document.body.classList.toggle('dark-mode', darkMode);
+    btn.textContent = darkMode ? '☀️ Light' : '🌙 Dark';
+    localStorage.setItem('fk_darkmode', JSON.stringify(darkMode));
+  });
+}
+
+/* ── Toast ── */
+function showToast(msg) {
+  let c = document.getElementById('toastContainer');
+  if (!c) { c = document.createElement('div'); c.id = 'toastContainer'; c.className = 'toast-container'; document.body.appendChild(c); }
+  const t = document.createElement('div');
+  t.className = 'toast'; t.innerHTML = msg; c.appendChild(t);
+  requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 3000);
+}
+</script>
+</body>
+</html>
